@@ -131,7 +131,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .link{border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;opacity:.7;cursor:pointer;min-height:40px;padding:0 10px}.link:hover{opacity:1}
 #onlineRow{margin-top:18px}
 #onlineRow .btn{justify-content:center;min-height:46px}
-.join{display:flex;gap:8px;justify-content:center;margin-top:16px}.inv .join{margin-top:0}.join input{max-width:220px}
+.join{display:flex;gap:8px;justify-content:center}.setup .or{margin:9px 0 8px;font-style:italic;line-height:1.2;opacity:.65}.join input{max-width:220px}
 .inv .noinv{display:none}.inv .join .btn{min-width:170px}
 #o-code{display:block;font:400 32px/1.1 Macondo,Georgia,serif;margin-bottom:10px}
 #o-who{margin-top:12px}#o-stat{margin-top:10px}
@@ -345,7 +345,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
    <div id="o-ok" hidden>
     <div id="o-out">
      <button class="btn main noinv" id="o-make" type="button">Create room</button>
-     <div class="join"><input class="noinv" id="code" aria-label="Room code" placeholder="Friend’s code" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="o-join" type="button">Join</button></div>
+     <p class="or noinv">or</p>
+     <div class="join"><input class="noinv" id="code" aria-label="Room code" placeholder="Enter code" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="o-join" type="button">Join</button></div>
     </div>
     <p id="o-stat" role="status" hidden></p>
     <div id="o-in" hidden><strong id="o-code"></strong><button class="btn main" id="o-copy" type="button">Copy invite link</button><p id="o-who"></p></div>
