@@ -487,7 +487,7 @@ const CH=[
  L:{hi:['Careful. I bristle.'],think:['Snuffle, snuffle…','Three moves ahead…'],cap:['Caught in my brambles!'],ouch:['Ouch. Sharp move.'],again:['And again.'],win:['The hedge holds.'],lose:['Craftier than you look!'],tie:['A respectable draw.']}},
 {id:'owl',name:'Thistlewick',art:'owl',lv:4,level:'Expert',
  L:{hi:['Ah, a challenger.'],think:['Hoo… every branch…','I know this pattern.'],cap:['As foreseen.'],ouch:['Hoo! Clever.'],again:['Twice, then.'],win:['Patience wins.'],lose:['Remarkable. Noted.'],tie:['Balanced.']}},
-{id:'friend',name:'Same screen',art:'acorn',lv:0,level:'Pass and play'},
+{id:'friend',name:'Same screen',art:'acorn',lv:0,level:'Pass & Play'},
 {id:'online',name:'Online',art:'robin',lv:0,level:'Invite a friend'}];
 const ch=id=>CH.find(c=>c.id===id)||CH[0];
 
@@ -853,7 +853,7 @@ async function joinRoom(code,creator){
 async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null,names:{},crit:{},g:null,ready:false,nk:''});store('online',null);if(R)try{await R.leave()}catch(e){}}
 
 /* ---------- setup panel ---------- */
-const KIND=[['cpu','pip','Computer','Play the computer'],['online','robin','Online','Play online'],['friend','acorn','Pass and play','Pass and play']];
+const KIND=[['cpu','pip','Computer','Play the computer'],['online','robin','Online','Play online'],['friend','acorn','Pass & Play','Pass & Play']];
 let kind=null; /* what was picked in the open window; null shows just the three choices */
 const bot1=()=>ch(S.g.opp).lv?S.g.opp:CH.some(c=>c.lv&&c.id===prefs.bot)?prefs.bot:'pip';
 const pic=(v,art,name,on,sub='',rec='')=>`<button class="pic" type="button" data-v="${v}"${on==null?'':` aria-pressed="${on}"`}>${svg(art)}<b>${name}</b>${sub?`<i>${sub}</i>`:''}${rec?`<small>${rec}</small>`:''}</button>`;
