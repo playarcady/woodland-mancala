@@ -27,7 +27,8 @@ h1{font:400 clamp(32px,4.6vw,50px)/1.05 Macondo,Georgia,serif;margin:0;color:lig
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .scene{position:relative;height:clamp(200px,calc(59vh - 233px),440px);overflow:hidden}
-.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,var(--grass2));pointer-events:none}
+.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,var(--grass2) calc(100% - 6px));pointer-events:none}
+#ground{-webkit-mask-image:linear-gradient(transparent,#000 110px);mask-image:linear-gradient(transparent,#000 110px)} /* no seam under the scene */
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;top:0;left:0;right:0;z-index:10;max-width:1100px;margin:0 auto;padding:clamp(14px,2.4vw,26px) 16px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .corner{display:flex;gap:8px;flex:none}
@@ -94,35 +95,51 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .btn.main{background:linear-gradient(#734520,#5a3415)}
 .btn[aria-pressed=true].tog{background:linear-gradient(#c79659,#a8743e);color:#2e1a08;text-shadow:none;box-shadow:inset 0 2px 4px rgba(60,30,8,.45),0 1px 0 #4a2c12}
 
-.setup{margin-top:16px;background:var(--paper);color:var(--pink);border-radius:14px;padding:14px 16px 16px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
-.srow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.srow:first-child{border-top:0}
-.sl{font-weight:800}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 12px 4px 4px;border-radius:12px;border:2px solid var(--line);background:none;cursor:pointer;text-align:left}
-.chip svg{width:42px;height:42px;flex:none}
-.chip b{display:block;font-size:15px;line-height:1.15}
-.chip small{display:flex;align-items:center;gap:5px;font-size:13px;opacity:.8}
-.chip[aria-pressed=true]{border-color:#c48a3c;background:light-dark(#fde9b8,#3a3a24)}
-.dots{display:inline-flex;gap:2px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:#b8814a}
-.srow .seg{justify-self:start}
 .seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:9px;background:#4e2f14;box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,225,180,.2)}
 .seg button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:7px;font-weight:800;cursor:pointer;color:#e9d2ac}
 .seg button[aria-pressed=true]{background:linear-gradient(#c79659,#a8743e);color:#2e1a08;box-shadow:inset 0 1px 0 rgba(255,235,200,.5),0 1px 0 rgba(0,0,0,.3)}
-.note{grid-column:2;font-size:14px;opacity:.8;margin:-2px 0 0}
-.go{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)}
-.setup input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1b241b);color:var(--pink);width:min(100%,200px)}
-/* someone who opened an invite link only needs their name, the code and Join */
-.inv .srow:not(#nameRow):not(#onlineRow),.inv #o-out .orow:first-child,.inv #resetRec{display:none}
-.inv #nameRow{border-top:0}
-/* first step: only the three ways to play */
-.pick .srow:not(#kindRow),.pick #startBtn,.pick #resetRec{display:none}
-.ol{min-width:6.6em;font-weight:700}
-.orow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#o-code{font:400 28px/1 Macondo,Georgia,serif}
+/* New game: a small window over the board */
+.setup{width:min(540px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 20px);overflow:auto;margin:auto;border:0;padding:16px 26px 24px;border-radius:18px;background:var(--paper);color:var(--pink);box-shadow:0 5px 0 rgba(0,0,0,.25),0 18px 50px rgba(10,14,4,.35);text-align:center;font:inherit}
+.setup:focus{outline:none}
+.setup::backdrop{background:rgba(22,20,8,.42)}
+.setup[open]{animation:capin .22s ease-out}
 .setup p{margin:0}
+.suh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 -14px 10px}
+.suh h2{grid-column:2;font:400 clamp(24px,5vw,30px)/1.1 Macondo,Georgia,serif;margin:0}
+.suh button{width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:none;color:inherit;opacity:.65;cursor:pointer}
+.suh button:hover{opacity:1}.suh svg{display:block;width:24px;height:24px}
+#suBack{grid-column:1;grid-row:1}#cancel{grid-column:3;grid-row:1}
+.pics{display:flex;justify-content:center;gap:4px 14px}
+.pic{flex:1 1 0;min-width:0;max-width:150px;padding:4px 2px 6px;border:0;background:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;border-radius:12px;transition:opacity .15s}
+.pic svg{width:100%;max-width:78px;height:auto;transition:transform .15s}
+.pic:hover svg{transform:translateY(-3px)}
+.pic b{font:400 19px/1.15 Macondo,Georgia,serif;display:flex;align-items:center;gap:5px}
+.pic i{font-size:14px;line-height:1.25;opacity:.8}.pic small{font-size:13px;line-height:1.25;opacity:.8}
+.pic[aria-pressed=false]{opacity:.6}.pic[aria-pressed=false]:hover{opacity:.9}
+.pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#b4505a 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
+#kinds{padding:4px 0 8px}#kinds .pic svg{max-width:104px}#kinds .pic b{font-size:21px}
+.pic.sm{flex:none;width:50px;min-height:62px;padding:2px 0}.pic.sm svg{width:48px}
+.pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
+.pl label,.fm>span{font-weight:700}
+.pl .pics{gap:2px}
+.setup input{font:inherit;font-size:16px;min-height:44px;width:100%;min-width:0;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fffdf6,#1b241b);color:var(--pink)}
+.fm{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;text-align:left;margin-top:8px}
+.setup .seg{background:none;box-shadow:none;padding:0;gap:0 6px}
+.setup .seg button{color:inherit;background:none;box-shadow:none;font:400 19px/1.1 Macondo,Georgia,serif;padding:0 10px 0 0;opacity:.55;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere;text-align:left}
+.setup .seg button[aria-pressed=true]{opacity:1}
+.go{margin-top:18px}.go:has([hidden]){display:none}.go .btn{min-width:170px;justify-content:center;font-size:17px;min-height:48px}
+.link{border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;opacity:.7;cursor:pointer;min-height:40px;padding:0 10px}.link:hover{opacity:1}
+#onlineRow{margin-top:18px}
+#onlineRow .btn{justify-content:center;min-height:46px}
+.setup .or{margin:14px 0 10px;font-style:italic;opacity:.75}
+.join{display:flex;gap:8px;justify-content:center}.join input{max-width:220px}
+.inv .noinv{display:none}.inv .join .btn{min-width:170px}
+#o-code{display:block;font:400 32px/1.1 Macondo,Georgia,serif;margin-bottom:10px}
+#o-who{margin-top:12px}#o-stat{margin-top:10px}
+@media(max-width:560px){.setup{padding:12px 16px 18px}.suh{margin:0 -8px 6px}.pics{gap:4px 6px}.pic b{font-size:17px}#kinds .pic b{font-size:18px}
+ .pl{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.pl label{grid-column:1/3}}
 
-@media(max-width:560px){.srow{grid-template-columns:minmax(0,1fr)}.note{grid-column:1}.acts,.rules{flex:1 1 100%}.ib .lb{display:none}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px}.q{display:none}}
+@media(max-width:560px){.acts,.rules{flex:1 1 100%}.ib .lb{display:none}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px}.q{display:none}}
 /* storybook text controls */
 .corner .ib{background:none;box-shadow:none;color:light-dark(#3a2412,#f1e4c4);filter:drop-shadow(0 1px 0 light-dark(rgba(255,250,230,.6),rgba(0,0,0,.5)))}
 .corner .ib[aria-pressed=false]{opacity:.5}
@@ -199,7 +216,7 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100v
 /* paper grain over everything */
 body{position:relative}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix-blend-mode:multiply;opacity:.55;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 0 .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='960'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 0 .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .ground{position:absolute;left:0;width:100%;z-index:1;pointer-events:none;display:block;opacity:.5}
 @media(max-width:700px){
  main{--cw:0px}
@@ -309,26 +326,34 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  </div>
  <div class="confirm" id="confirm" hidden><span id="confT"></span><button class="btn main" id="confYes" type="button">Restart</button><button class="btn" id="confNo" type="button">Keep playing</button></div>
 
- <section class="setup" id="setup" hidden aria-label="New game setup">
-  <div class="srow" id="kindRow"><span class="sl">Play</span><div class="chips" id="kinds"></div></div>
-  <div class="srow" id="oppRow"><span class="sl">Opponent</span><div class="chips" id="oppChips"></div></div>
-  <div class="srow" id="nameRow"><label class="sl" for="nick">Your name</label><div><input id="nick" maxlength="24" autocomplete="nickname"></div></div>
-  <div class="srow" id="onlineRow" hidden><span class="sl">Online</span><div>
+ <dialog class="setup" id="setup" hidden tabindex="-1" aria-labelledby="suT">
+  <div class="suh">
+   <button id="suBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <h2 id="suT">New game</h2>
+   <button id="cancel" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="pics" id="kinds"></div>
+  <div class="pics" id="oppChips" role="group" aria-label="Opponent"></div>
+  <div class="pl" id="p1"><label for="nick" id="p1L">You</label><input id="nick" maxlength="24" autocomplete="nickname" placeholder="Your name"><div class="pics" id="meChips" role="group" aria-label="Character"></div></div>
+  <div class="pl" id="p2"><label for="nick2">Player 2</label><input id="nick2" maxlength="24" autocomplete="off" placeholder="Name"><div class="pics" id="me2Chips" role="group" aria-label="Player 2 character"></div></div>
+  <div id="onlineRow" hidden>
    <p id="o-wait">Connecting…</p>
    <p id="o-na" hidden>Online play works on the published page, with people you've shared it with.</p>
    <div id="o-ok" hidden>
     <div id="o-out">
-     <div class="orow"><span class="ol">Start a game</span><button class="btn main" id="o-make" type="button">Create room</button></div>
-     <div class="orow" style="margin-top:8px"><label class="ol" for="code">Got a code?</label><input id="code" placeholder="Room code" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="o-join" type="button">Join</button></div>
+     <button class="btn main noinv" id="o-make" type="button">Create room</button>
+     <p class="or noinv">or join a friend</p>
+     <div class="join"><input class="noinv" id="code" aria-label="Room code" placeholder="Room code" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="o-join" type="button">Join</button></div>
     </div>
-    <p id="o-stat" role="status" hidden style="margin-top:6px"></p>
-    <div id="o-in" hidden><div class="orow">Room <strong id="o-code"></strong><button class="btn main" id="o-copy" type="button">Copy invite link</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
+    <p id="o-stat" role="status" hidden></p>
+    <div id="o-in" hidden><strong id="o-code"></strong><button class="btn main" id="o-copy" type="button">Copy invite link</button><p id="o-who"></p></div>
    </div>
-  </div></div>
-  <div class="srow" id="firstRow"><span class="sl">First move</span><div class="seg" data-k="first"><button type="button" data-v="0" id="f0">You</button><button type="button" data-v="1" id="f1">Them</button></div></div>
-  <div class="srow" id="meRow"><span class="sl">Play as</span><div class="chips" id="meChips"></div></div>
-  <div class="go"><button class="btn" id="resetRec" type="button" style="margin-right:auto">Reset record</button><button class="btn" id="cancel" type="button">Back to game</button><button class="btn main" id="startBtn" type="button">Start game</button></div>
- </section>
+  </div>
+  <div class="fm" id="firstRow"><span>First move</span><div class="seg" data-k="first" role="group" aria-label="First move"><button type="button" data-v="0" id="f0">You</button><button type="button" data-v="1" id="f1">Them</button></div></div>
+  <div class="go"><button class="btn main" id="startBtn" type="button">Start game</button></div>
+  <button class="link" id="resetRec" type="button">Reset record</button>
+  <button class="link" id="o-leave" type="button">Leave room</button>
+ </dialog>
 
 </main>
 
@@ -450,7 +475,7 @@ ladybug:SH+`<g stroke="#2a2222" stroke-width="3" stroke-linecap="round"><path d=
 <circle cx="24" cy="76" r="5" fill="#fff"/><circle cx="36" cy="76" r="5" fill="#fff"/>${eye(25,77,2.8)}${eye(37,77,2.8)}
 <path d="M26 86 Q30 89 34 86" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`};
 const svg=id=>`<svg viewBox="0 0 120 120" aria-hidden="true">${SH}<g filter="url(#fink)">${(ART[id]||'').replace(SH,'')}</g></svg>`;
-const CRIT=['rabbit','frog','ladybug'],CN={rabbit:'Rabbit',frog:'Frog',ladybug:'Ladybug'};
+const CRIT=['rabbit','frog','ladybug'],CN={rabbit:'Rabbit',frog:'Frog',ladybug:'Ladybug',acorn:'Acorn'};
 const CH=[
 {id:'pip',name:'Pip',art:'pip',lv:1,level:'Easy',
  L:{hi:['Oh! A visitor.','Hello! I just popped up.'],think:['Eeny, meeny…','This one looks nice.'],cap:['Ooh, I caught some!'],ouch:['Oh dear, my seeds!'],again:['Again? Lovely!'],win:['I won? Goodness!'],lose:['Well played!'],tie:['A draw! How cosy.']}},
@@ -554,23 +579,20 @@ const SFX={
 for(const e of['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(e,()=>{if(!AC||AC.state!=='running')ac()},true);
 function vo(f,to,dur,vol,type,when=0,atk=.02){const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}
-let pbuf=null;
-function puff(when,dur,vol,freq){const a=ac();if(!a)return;if(!pbuf){pbuf=a.createBuffer(1,Math.floor(a.sampleRate*.3),a.sampleRate);const d=pbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=pbuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.02)}
 /* a toy whistle: steady pitch, soft start and end */
 function toot(f,when,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+when,g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.018);g.gain.setValueAtTime(vol,t+dur*.5);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(a.destination);
  for(const[m,v]of[[1,1],[2,.22],[3,.06]]){const o=a.createOscillator(),k=a.createGain();k.gain.value=v;o.frequency.value=f*m;o.connect(k).connect(g);o.start(t);o.stop(t+dur+.02)}}
 /* played every turn, so each one is tiny: about a third of a second at most, and quiet */
 const VOICE={
  owl:()=>{toot(784,0,.1,.04);toot(988,.14,.17,.04)},
- pip:()=>{vo(440,680,.1,.06,'sine',0,.012);vo(660,820,.09,.045,'sine',.11,.008)},
- tansy:()=>{for(let k=0;k<3;k++)tick(k*.045,.07,3000+k*300);toot(1319,.14,.07,.04)},
- bramble:()=>{puff(0,.06,.08,1000);puff(.08,.06,.08,1200);toot(880,.17,.08,.045)},
- robin:()=>{vo(2000,2500,.06,.035,'sine',0,.008);vo(2200,2700,.08,.035,'sine',.1,.008)},
- rabbit:()=>{vo(170,110,.07,.09,'sine',0,.005);toot(1175,.09,.06,.04);toot(1397,.17,.08,.04)},
- frog:()=>{vo(330,392,.07,.055,'triangle',0,.008);vo(392,494,.1,.055,'triangle',.1,.008)},
- ladybug:()=>{for(let k=0;k<3;k++)puff(k*.032,.03,.06,1500+k*300);toot(1319,.11,.06,.04);toot(1568,.18,.08,.04)},
- acorn:()=>{tick(0,.09,800);vo(659,650,.1,.055,'triangle',0,.004);tick(.09,.08,900);vo(784,775,.13,.05,'triangle',.09,.004)}};
+ pip:()=>{vo(440,680,.1,.055,'sine',0,.012);vo(660,820,.09,.045,'sine',.11,.01)},
+ tansy:()=>{toot(1047,0,.05,.032);toot(1175,.075,.05,.032);toot(1319,.15,.07,.032)},
+ bramble:()=>{toot(587,0,.08,.045);toot(698,.12,.13,.045)},
+ robin:()=>{vo(2000,2500,.06,.035,'sine',0,.01);vo(2200,2700,.08,.035,'sine',.1,.01)},
+ rabbit:()=>{vo(784,1047,.08,.045,'sine',0,.012);vo(988,1319,.1,.045,'sine',.13,.012)},
+ frog:()=>{vo(392,494,.08,.055,'triangle',0,.012);vo(494,622,.1,.055,'triangle',.12,.012)},
+ ladybug:()=>{vo(1568,0,.18,.035,'sine',0,.012);vo(2093,0,.22,.028,'sine',.09,.012)},
+ acorn:()=>{vo(659,650,.1,.055,'triangle',0,.01);vo(784,775,.13,.05,'triangle',.1,.01)}};
 const voice=id=>{const f=VOICE[id],go=()=>{try{f()}catch(e){}};if(!f)return;if(ac())return go();
  /* sound is still switching on: play it as soon as that finishes, unless it is late */
  const t=Date.now();if(ACr)ACr.then(()=>{if(AC&&AC.state==='running'&&Date.now()-t<900)go()})};
@@ -581,8 +603,8 @@ const opening=()=>{if(!S.over&&S.turn!==mine()&&(S.g.opp==='friend'||onl()&&O.se
 let S=null,busy=false,gid=0;
 const O={R:null,code:'',creator:false,seat:null,names:{},crit:{},g:null,ready:false,joining:false,nk:''};
 const prefs=store('prefs')||{};
-$('#nick').value=typeof prefs.nick==='string'?prefs.nick.slice(0,24):'';
-function fresh(){return{sel:{mode:prefs.mode==='a'?'a':'c',opp:CH.some(c=>c.id===prefs.opp)?prefs.opp:'pip',first:prefs.first===1?1:0,seeds:prefs.seeds==='random'?'random':'classic',me:CRIT.includes(prefs.me)?prefs.me:'rabbit'},quick:!!prefs.quick,sound:prefs.sound!==false,g:null,pits:null,turn:0,hist:[],over:false}}
+for(const k of['nick','nick2'])$('#'+k).value=typeof prefs[k]==='string'?prefs[k].slice(0,24):'';
+function fresh(){return{sel:{mode:prefs.mode==='a'?'a':'c',opp:CH.some(c=>c.id===prefs.opp)?prefs.opp:'pip',first:prefs.first===1?1:0,seeds:prefs.seeds==='random'?'random':'classic',me:CRIT.includes(prefs.me)?prefs.me:'rabbit',me2:CRIT.includes(prefs.me2)&&prefs.me2!==prefs.me?prefs.me2:'acorn'},quick:!!prefs.quick,sound:prefs.sound!==false,g:null,pits:null,turn:0,hist:[],over:false}}
 const onl=()=>S.g.opp==='online';
 const vsBot=()=>!onl()&&S.g.opp!=='friend';
 const mine=()=>onl()?(O.seat??0):0;
@@ -591,9 +613,9 @@ const counts=()=>S.pits.map(a=>a.length);
 const clone=P=>P.map(a=>a.map(s=>({...s})));
 const view=d=>onl()&&O.seat===1?(d+7)%14:d;
 const myName=()=>$('#nick').value.trim().slice(0,24)||'You';
-const nm=p=>onl()?(p===O.seat?myName():O.names[p]||(O.seat==null?'Player '+(p+1):'Friend')):vsBot()?(p?ch(S.g.opp).name:myName()):'Player '+(p+1);
-const av=p=>onl()?(p===O.seat?S.g.me:CRIT.includes(O.crit[p])?O.crit[p]:'robin'):vsBot()?(p?ch(S.g.opp).art:S.g.me):(p?'acorn':S.g.me);
-const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,bot:prefs.bot,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24)});
+const nm=p=>onl()?(p===O.seat?myName():O.names[p]||(O.seat==null?'Player '+(p+1):'Friend')):vsBot()?(p?ch(S.g.opp).name:myName()):$(p?'#nick2':'#nick').value.trim().slice(0,24)||'Player '+(p+1);
+const av=p=>onl()?(p===O.seat?S.g.me:CRIT.includes(O.crit[p])?O.crit[p]:'robin'):vsBot()?(p?ch(S.g.opp).art:S.g.me):(p?S.g.me2||'acorn':S.g.me);
+const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,bot:prefs.bot,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24),nick2:$('#nick2').value.trim().slice(0,24)});
 
 /* board */
 const board=$('#board');
@@ -647,7 +669,7 @@ function render(fx={}){
  if(!S.over){let tt='',tc='';
   if(!live)tt=O.R?'Waiting for a friend':'';
   else if(human(t)&&(vsBot()||onl()))tt='Your turn';
-  else{tt=vsBot()?(busy?`${ch(S.g.opp).name} is thinking…`:`${ch(S.g.opp).name}'s turn`):onl()?`${nm(t)}'s turn`:`Player ${t+1}'s turn`;}
+  else{tt=vsBot()?(busy?`${ch(S.g.opp).name} is thinking…`:`${ch(S.g.opp).name}'s turn`):`${nm(t)}'s turn`;}
   tc=live&&t!==mine()?'them':'';banner(tt,tc,'')}
  for(const g of document.querySelectorAll('.seg[data-live]'))for(const b of g.children)b.setAttribute('aria-pressed',S.g[g.dataset.live]===b.dataset.v)}
 function banner(tt,tc,a){const tb=$('#turnb');$('#hang').hidden=!tt;const k=tt+'|'+tc+'|'+a;if(tb.dataset.k===k)return;tb.dataset.k=k;tb.querySelector('.tt').textContent=tt;tb.querySelector('.ta').innerHTML=a?svg(a):'';tb.className='turnb '+tc;void tb.offsetWidth;tb.classList.add('bump')}
@@ -824,39 +846,52 @@ async function joinRoom(code,creator){
 async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null,names:{},crit:{},g:null,ready:false,nk:''});store('online',null);if(R)try{await R.leave()}catch(e){}}
 
 /* ---------- setup panel ---------- */
-const dots=n=>`<span class="dots">${[1,2,3,4].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span>`;
-const chip=(v,art,name,sub,on)=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${on}">${svg(art)}<span><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
-const KIND=[['cpu','pip','Computer'],['online','robin','Online'],['friend','acorn','Pass and play']];
-let kind=null; /* what was picked in the open panel; null shows just the three choices */
+const KIND=[['cpu','pip','Computer','Play the computer'],['online','robin','Online','Play online'],['friend','acorn','Pass and play','Pass and play']];
+let kind=null; /* what was picked in the open window; null shows just the three choices */
 const bot1=()=>ch(S.g.opp).lv?S.g.opp:CH.some(c=>c.lv&&c.id===prefs.bot)?prefs.bot:'pip';
-function sui(){if(!S)return;const s=S.sel;
- $('#kinds').innerHTML=KIND.map(([v,a,n])=>chip(v,a,n,'',kind===v)).join('');$('#setup').classList.toggle('pick',!kind);
- $('#oppRow').hidden=kind!=='cpu';$('#resetRec').hidden=kind!=='cpu';
- $('#oppChips').innerHTML=CH.filter(c=>c.lv).map(c=>chip(c.id,c.art,c.name,dots(c.lv)+c.level+(recOf(c.id)?' · '+recTxt(recOf(c.id)):''),s.opp===c.id)).join('');
- $('#meChips').innerHTML=CRIT.map(id=>chip(id,id,CN[id],'',s.me===id)).join('');
- for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(s[g.dataset.k])===b.dataset.v);
- $('#f0').textContent=s.opp==='friend'?'Player 1':'You';$('#f1').textContent=s.opp==='friend'?'Player 2':s.opp==='online'?'Friend':'Them';
- const o=s.opp==='online';$('#onlineRow').hidden=!o;$('#nameRow').hidden=s.opp==='friend';$('#setup').classList.toggle('inv',!!O.inv);
+const pic=(v,art,name,on,sub='',rec='')=>`<button class="pic" type="button" data-v="${v}"${on==null?'':` aria-pressed="${on}"`}>${svg(art)}<b>${name}</b>${sub?`<i>${sub}</i>`:''}${rec?`<small>${rec}</small>`:''}</button>`;
+const mini=(id,on)=>`<button class="pic sm" type="button" data-v="${id}" aria-pressed="${on}" aria-label="${CN[id]}" title="${CN[id]}">${svg(id)}</button>`;
+function sui(){if(!S)return;const s=S.sel,c=kind==='cpu',f=kind==='friend',o=kind==='online',here=!!O.R&&O.seat!=null&&O.names[1-O.seat]!=null;
+ $('#setup').classList.toggle('inv',!!O.inv);
+ $('#suT').textContent=O.inv?'Your friend invited you!':kind?KIND.find(k=>k[0]===kind)[3]:'New game';
+ $('#suBack').hidden=!kind||!!O.inv;
+ $('#kinds').hidden=!!kind;$('#kinds').innerHTML=KIND.map(([v,a,n])=>pic(v,a,n)).join('');
+ $('#oppChips').hidden=!c;$('#oppChips').innerHTML=CH.filter(x=>x.lv).map(x=>pic(x.id,x.art,x.name,s.opp===x.id,x.level,recOf(x.id)?recTxt(recOf(x.id)):'')).join('');
+ $('#p1').hidden=!kind;$('#p1L').textContent=f?'Player 1':'You';$('#nick').placeholder=f?'Name':'Your name';
+ $('#meChips').innerHTML=CRIT.map(id=>mini(id,s.me===id)).join('');
+ $('#p2').hidden=!f;$('#me2Chips').innerHTML=['acorn',...CRIT].filter(id=>id!==s.me).map(id=>mini(id,s.me2===id)).join('');
+ $('#firstRow').hidden=!(c||f||o&&O.R&&(O.creator||here));
+ for(const b of $('#firstRow .seg').children)b.setAttribute('aria-pressed',String(s.first)===b.dataset.v);
+ const n1=$('#nick').value.trim(),n2=$('#nick2').value.trim();
+ $('#f0').textContent=f?n1||'Player 1':'You';$('#f1').textContent=f?n2||'Player 2':o?here?O.names[1-O.seat]:'Friend':ch(s.opp).name;
+ $('#startBtn').hidden=!(c||f||o&&here);
+ $('#resetRec').hidden=!(c&&CH.some(x=>x.lv&&recOf(x.id)));
+ $('#onlineRow').hidden=!o;$('#o-leave').hidden=!(o&&O.R);
  $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='This browser can’t play online. Try an up-to-date Chrome, Safari or Firefox.';$('#o-ok').hidden=!roomApi;
  $('#o-out').hidden=!!O.R;$('#o-in').hidden=!O.R;$('#o-code').textContent=O.code;
- $('#o-make').disabled=$('#o-join').disabled=O.joining;
+ $('#o-make').disabled=$('#o-join').disabled=O.joining;$('#o-join').classList.toggle('main',!!O.inv);
  $('#o-stat').textContent=O.joining?'Connecting…':O.err||'';$('#o-stat').hidden=!!O.R||!$('#o-stat').textContent;
- if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:!O.creator?'No one else is in this room yet. Check the code with your friend, then wait here.':(window.claude?'Send the code to your friend. They open this page, pick Online and join with it. They need access to the page, so share it with them first.':'Send your friend the link, or tell them the code. The game starts when they join.')}
- {const wait4=o&&(!O.R||O.seat==null||O.names[1-O.seat]==null)?'Waiting for friend':'';$('#startBtn').hidden=o&&!O.R;$('#startBtn').disabled=!!wait4;$('#startBtn').textContent=wait4||'Start game'}
- $('#o-copy').textContent=window.claude?'Copy code':'Copy invite link';
+ if(O.R)$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':here?`${O.names[1-O.seat]} is here.`:!O.creator?'No one else is in this room yet. Check the code with your friend, then wait here.':(window.claude?'Send the code to your friend. They open this page, pick Online and join with it. They need access to the page, so share it with them first.':'Waiting for your friend. The game starts when they join.');
+ $('#o-copy').textContent=window.claude?'Copy code':'Copy invite link';$('#o-copy').hidden=here;
  savePrefs();render()}
 const lastOpp=()=>CH.some(c=>c.id===prefs.last&&c.id!=='online')?prefs.last:'pip';
 const offline=()=>{S.sel.opp=lastOpp();newGame()};
 /* back to the board: drop choices that weren't started, and never leave a board that can't be played */
 function closeSetup(){showSetup(false);if(O.joining)return;if(onl()&&!O.R)offline();else S.sel.opp=S.g.opp}
-const toSetup=()=>{const p=$('#setup');p.scrollIntoView({behavior:reduce?'auto':'smooth',block:p.offsetHeight>innerHeight?'start':'nearest'})};
-function showSetup(on){if(!on)O.inv=false;$('#setup').hidden=!on;if(on){kind=O.R||O.joining||O.inv?'online':null;if(kind)S.sel.opp=kind;sui();toSetup()}}
+function showSetup(on){const d=$('#setup');if(!on){O.inv=false;if(d.open)d.close();d.hidden=true;return}
+ kind=O.R||O.joining||O.inv?'online':null;if(kind)S.sel.opp=kind;d.hidden=false;sui();if(!d.open)d.showModal();d.focus()}
 
 /* ---------- events ---------- */
 board.addEventListener('click',e=>{const b=e.target.closest('.pit');if(!b||!b.classList.contains('can'))return;const i=view(+b.dataset.i);onl()?moveOnline(i):run(i)});
-$('#oppChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){S.sel.opp=c.dataset.v;sui()}});
-$('#kinds').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.v;S.sel.opp=kind==='cpu'?bot1():kind;sui();$(`#kinds [data-v=${kind}]`).focus({preventScroll:true});toSetup()});
-$('#meChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){S.sel.me=c.dataset.v;if(onl()&&!S.over){S.g.me=S.sel.me;pub()}sui()}});
+/* picking redraws the row, so hand the focus back to the picture that was picked */
+const onPick=(row,f)=>$(row).addEventListener('click',e=>{const c=e.target.closest('.pic');if(!c)return;const v=c.dataset.v;f(v);sui();$(`${row} [data-v="${v}"]`)?.focus({preventScroll:true})});
+onPick('#oppChips',v=>{S.sel.opp=v});
+onPick('#meChips',v=>{S.sel.me=v;if(S.sel.me2===v)S.sel.me2='acorn';if(onl()&&!S.over){S.g.me=v;pub()}});
+onPick('#me2Chips',v=>{S.sel.me2=v});
+$('#kinds').addEventListener('click',e=>{const c=e.target.closest('.pic');if(!c)return;kind=c.dataset.v;S.sel.opp=kind==='cpu'?bot1():kind;sui();$('#setup').focus()});
+$('#suBack').onclick=()=>{kind=null;S.sel.opp=S.g.opp;O.err='';sui();$('#setup').focus()};
+$('#setup').addEventListener('cancel',e=>{e.preventDefault();closeSetup()});
+$('#setup').addEventListener('pointerdown',e=>{if(e.target!==e.currentTarget)return;const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSetup()});
 for(const g of document.querySelectorAll('.seg[data-k]'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;S.sel[k]=k==='first'?+b.dataset.v:b.dataset.v;sui()});
 $('#new').onclick=()=>showSetup(true);
 $('#cancel').onclick=closeSetup;
@@ -891,7 +926,7 @@ $('#o-leave').onclick=async()=>{await leaveRoom();offline();S.sel.opp='online';s
 $('#o-copy').onclick=()=>{const b=$('#o-copy'),t=b.textContent;if(t==='Copied')return;const v=window.claude?O.code:location.origin+location.pathname+'?room='+O.code;
  const say2=x=>{b.textContent=x;setTimeout(()=>b.textContent=t,1800)};navigator.clipboard?navigator.clipboard.writeText(v).then(()=>say2('Copied'),()=>prompt('Copy this:',v)):prompt('Copy this:',v)};
 $('#nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&S.sel.opp==='online'&&!O.R&&$('#code').value)joinRoom($('#code').value,false)});
-$('#nick').addEventListener('input',()=>render());
+for(const k of['#nick','#nick2']){$(k).addEventListener('input',()=>{if(S.g.opp==='friend'||k==='#nick')render()});$(k).addEventListener('change',()=>{savePrefs();sui()});$(k).addEventListener('keydown',e=>{if(e.key==='Enter'&&(kind==='cpu'||kind==='friend'))$('#startBtn').click()})}
 $('#nick').addEventListener('change',()=>{savePrefs();pub()});
 
 /* ---------- boot ---------- */
@@ -904,7 +939,7 @@ function start(d){
  else newGame();
  $('#quick').setAttribute('aria-pressed',S.quick);soundUI();
  if(vsBot()&&!d?.pits)say(pick(ch(S.g.opp).L.hi));
- if(onl())roomP.then(a=>{const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else{if(inv){$('#code').value=inv;O.inv=true}showSetup(true);if(inv){msg('Your friend invited you! Type your name, then click Join.');$($('#nick').value?'#o-join':'#nick').focus({preventScroll:true});$('#setup').scrollIntoView({block:'end'})}}})}
+ if(onl())roomP.then(a=>{const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else{if(inv){$('#code').value=inv;O.inv=true}showSetup(true);if(inv)$($('#nick').value?'#o-join':'#nick').focus()}})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 /* ---------- keep up to date: browsers hold on to a saved copy, so ask the site and reload if ours is older ---------- */
 if(!window.claude&&/^https?:$/.test(location.protocol)){
