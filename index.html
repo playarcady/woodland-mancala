@@ -79,7 +79,6 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .card td{font:400 24px/1.1 Macondo,Georgia,serif;white-space:nowrap}
 .card td small{font:500 13px/1 "Alegreya Sans",system-ui,sans-serif}
 .card .mw .t,.card .tw .m{opacity:.6}
-.card .mw th.m::before,.card .tw th.t::before{content:"";display:inline-block;width:1.15em;height:.84em;margin-right:.25em;vertical-align:-.04em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
 .card .m{color:light-dark(#8a5a0c,#f0cd84)}.card .t{color:light-dark(#97324a,#f2a9b6)}
 .card .btn{min-height:34px;padding:0 14px;font-size:17px}
 @media(max-width:700px){.card{padding:5px 12px 7px}.card h2{font-size:19px}.card table{margin:0 auto 4px}.card th{font-size:14px}.card td{font-size:21px}.card td small{font-size:12px}}
@@ -179,7 +178,7 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100v
 .who.on .av{animation:bob 1.5s ease-in-out infinite}
 /* end of game: the winner wears a crown and hops, the loser fades back */
 .who .av{position:relative}
-.who.won .av::after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:34%;aspect-ratio:44/32;transform:translate(-50%,-100%) rotate(var(--cr));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.who.crown .av::after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:34%;aspect-ratio:44/32;transform:translate(-50%,-100%) rotate(var(--cr));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
 .who.won .av{animation:hop .5s ease-out 3}
 .who.lost .av,.who.lost .nm{opacity:.5;transition:opacity .4s}.who.lost .av{filter:saturate(.45)}
 .nm .up{animation:up .7s ease-out .5s 2}
@@ -475,7 +474,6 @@ ${eye(38,64,3.4)}<path d="M26 70 l5 -2 l0 5Z" fill="#e48a98"/>${blush(36,75)}
 frog:SH+`<ellipse cx="60" cy="84" rx="36" ry="26" fill="#6fae4a"/><path d="M60 58 A36 26 0 0 1 96 84 Q90 104 64 110 Q92 90 60 58Z" fill="#558c38"/>
 <ellipse cx="60" cy="96" rx="20" ry="12" fill="#d8e8a8"/>
 <circle cx="42" cy="58" r="13" fill="#78b651"/><circle cx="78" cy="58" r="13" fill="#5f9a3e"/><circle cx="42" cy="57" r="8.5" fill="#fff"/><circle cx="78" cy="57" r="8.5" fill="#fff"/>${eye(43,58,4.5)}${eye(79,58,4.5)}
-<path d="M51 47 L53 36 L57 42 L60 33 L63 42 L67 36 L69 47Z" fill="#f2c94c"/><path d="M60 33 L63 42 L67 36 L69 47 L60 47Z" fill="#d9a92c"/>
 <path d="M40 80 Q60 92 80 80" stroke="#2f5220" stroke-width="2.6" fill="none" stroke-linecap="round"/>${blush(36,76)}${blush(84,76)}
 <ellipse cx="34" cy="108" rx="11" ry="4" fill="#558c38"/><ellipse cx="86" cy="108" rx="11" ry="4" fill="#4a7c30"/>`,
 ladybug:SH+`<g stroke="#2a2222" stroke-width="3" stroke-linecap="round"><path d="M44 96 L36 110"/><path d="M64 100 L64 112"/><path d="M84 96 L92 110"/></g>
@@ -653,7 +651,7 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
    <path d="${d}" fill="none" stroke="rgba(255,232,196,.35)" stroke-width="2" transform="translate(0 1.5)"/><path d="${d}" fill="none" stroke="rgba(46,22,6,.45)" stroke-width="1.2"/></g>`};
  new ResizeObserver(draw).observe(board)}
 
-/* where a crown sits on each character's head: left %, top %, tilt */
+/* whoever has more total wins wears a crown. Where it sits on each head: left %, top %, tilt */
 const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],rabbit:[42,40,-6],frog:[50,42,0],ladybug:[23,53,-8],acorn:[48,29,-4],robin:[50,23,0]};
 /* the very top of each bot's drawing, for the speech bubble: ears and antennae included */
 const TOP={pip:.13,tansy:.05,bramble:.31,owl:.05};
@@ -661,11 +659,11 @@ function strip(el,p){const live=!onl()||!!O.g,a=av(p);
  if(el.dataset.av!==a){el.querySelector('.av').innerHTML=svg(a);el.dataset.av=a}
  const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;b.style.fontSize=lw>9&&innerWidth>700?`clamp(12px,${(20/lw).toFixed(2)}vw,${(225/lw).toFixed(1)}px)`:'';
  const lv=vsBot()&&p===1?ch(S.g.opp).level:onl()&&p!==O.seat&&O.R&&O.names[p]==null&&O.seat!=null?(O.g?'Offline':''):onl()&&!O.R&&p!==mine()?'Not connected':'';
- const w=vsBot()||onl()&&O.R&&O.seat!=null&&O.names[1-O.seat]!=null?recOf(recKey()):null,wn=w&&w.w+w.l+w.d?(p===mine()?w.w:w.l):null;
+ const w=!onl()||O.R&&O.seat!=null&&O.names[1-O.seat]!=null?recOf(recKey()):null,mineW=(p===mine())!==flip(),wn=w&&w.w+w.l+w.d?(mineW?w.w:w.l):null,crown=wn!=null&&wn>(mineW?w.l:w.w);
  const df=S.over?S.pits[p?13:6].length-S.pits[p?6:13].length:0;
  const[le,we]=el.querySelectorAll('small');le.textContent=lv;{const x=wn==null?'':wn+(wn===1?' win':' wins');if(we.textContent!==x){we.classList.toggle('up',S.over&&!!x&&df>0);we.textContent=x}}
- el.classList.toggle('won',df>0);el.classList.toggle('lost',df<0);
- const[cx,cy,cr]=CROWN[a]||[50,0,0];el.style.setProperty('--hx',cx/100);el.style.setProperty('--hy',TOP[a]??cy/100);el.style.setProperty('--cx',cx+'%');el.style.setProperty('--cy',cy+'%');el.style.setProperty('--cr',cr+'deg');
+ el.classList.toggle('crown',crown);el.classList.toggle('won',df>0);el.classList.toggle('lost',df<0);
+ const[cx,cy,cr]=CROWN[a]||[50,0,0];el.style.setProperty('--hx',cx/100);el.style.setProperty('--hy',crown?cy/100-.24:TOP[a]??cy/100);el.style.setProperty('--cx',cx+'%');el.style.setProperty('--cy',cy+'%');el.style.setProperty('--cr',cr+'deg');
  el.classList.toggle('on',live&&!S.over&&S.turn===p)}
 function render(fx={}){
  const c=counts(),t=S.turn,live=!onl()||!!O.g,canPlay=!busy&&!S.over&&live&&human(t);
@@ -697,11 +695,13 @@ function turnMsg(){if(S.over)return;
 /* ---------- game flow ---------- */
 /* ---------- win record, kept in this browser ---------- */
 let REC=store('record');if(!REC||typeof REC!=='object')REC={};if(!Array.isArray(REC._seen))REC._seen=[];
-const recKey=()=>vsBot()?S.g.opp:onl()&&O.seat!=null?'online:'+String(O.names[1-O.seat]||'friend').toLowerCase():null;
+const duo=()=>[nm(0),nm(1)].map(x=>x.toLowerCase());
+const flip=()=>S.g.opp==='friend'&&duo()[0]>duo()[1]; /* the same two names share a count, whoever is player 1 */
+const recKey=()=>vsBot()?S.g.opp:S.g.opp==='friend'?'pass:'+duo().sort().join('|'):onl()&&O.seat!=null?'online:'+String(O.names[1-O.seat]||'friend').toLowerCase():null;
 const recOf=k=>k&&REC[k]&&typeof REC[k]==='object'?REC[k]:null;
 const recTxt=r=>{if(!r)return'';return r.w+r.l+r.d?`won ${r.w}, lost ${r.l}`:''};
 function tally(res){const k=recKey(),gk=onl()?O.g&&O.g.id:S.key;if(!k||!gk||REC._seen.includes(gk))return;
- const r=REC[k]=recOf(k)||{w:0,l:0,d:0};r[res]++;REC._seen=[...REC._seen,gk].slice(-60);store('record',REC)}
+ const r=REC[k]=recOf(k)||{w:0,l:0,d:0};r[flip()?{w:'l',l:'w',d:'d'}[res]:res]++;REC._seen=[...REC._seen,gk].slice(-60);store('record',REC)}
 function newGame(){gid++;again=false;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;if(ch(S.sel.opp).lv)prefs.bot=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
  if(S.sel.opp!=='online'&&O.R)leaveRoom();
  S.g={...S.sel};S.hist=[];S.over=false;$('#end').classList.remove('on');ask(false);
@@ -743,7 +743,7 @@ function score(ms,a,b){const el=(t,c,x)=>{const e=document.createElement(t);e.cl
  $('#endS').replaceChildren(h,r);$('#endS').className=a>b?'mw':a<b?'tw':''}
 function end(){S.over=true;
  const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;let T;
- if(meP)tally(a>b?'w':a<b?'l':'d');render();
+ if(meP||S.g.opp==='friend')tally(a>b?'w':a<b?'l':'d');render();
  if(meP)T=a>b?'You win!':a<b?'You lost':'Draw!';else T=a>b?`${nm(ms)} wins!`:a<b?`${nm(1-ms)} wins!`:'Draw!';
  if(vsBot()){const L=ch(S.g.opp).L;say(pick(a>b?L.lose:a<b?L.win:L.tie))}
  (a===b?SFX.draw:meP&&a<b?SFX.lose:SFX.win)();
@@ -882,7 +882,7 @@ function sui(){if(!S)return;const s=S.sel,c=kind==='cpu',f=kind==='friend',o=kin
  const n1=$('#nick').value.trim(),n2=$('#nick2').value.trim();
  $('#f0').textContent=f?n1||'Player 1':'You';$('#f1').textContent=f?n2||'Player 2':o?here?O.names[1-O.seat]:'Friend':ch(s.opp).name;
  $('#startBtn').hidden=!(c||f||o&&here);
- $('#resetRec').hidden=!(c&&CH.some(x=>x.lv&&recOf(x.id)));
+ $('#resetRec').hidden=!(c&&CH.some(x=>x.lv&&recOf(x.id))||f&&Object.keys(REC).some(k=>k.startsWith('pass:')));
  $('#onlineRow').hidden=!o;$('#o-leave').hidden=!(o&&O.R);
  $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='This browser can’t play online. Try an up-to-date Chrome, Safari or Firefox.';$('#o-ok').hidden=!roomApi;
  $('#o-out').hidden=!!O.R;$('#o-in').hidden=!O.R;$('#o-code').textContent=O.code;
@@ -913,7 +913,7 @@ for(const g of document.querySelectorAll('.seg[data-k]'))g.addEventListener('cli
 $('#new').onclick=()=>showSetup(true);
 $('#cancel').onclick=closeSetup;
 {const rb=$('#resetRec');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset record'},3000);rb.textContent='Tap again to reset';return}
- clearTimeout(armed);armed=0;REC={_seen:REC._seen};store('record',REC);rb.textContent='Record cleared';setTimeout(()=>rb.textContent='Reset record',1500);sui()}}
+ clearTimeout(armed);armed=0;if(kind==='friend')for(const k of Object.keys(REC)){if(k.startsWith('pass:'))delete REC[k]}else REC={_seen:REC._seen};store('record',REC);rb.textContent='Record cleared';setTimeout(()=>rb.textContent='Reset record',1500);sui()}}
 $('#startBtn').onclick=()=>{showSetup(false);newGame()};
 $('#again').onclick=()=>{S.sel.opp=S.g.opp;newGame();if(!$('#setup').hidden)showSetup(false)};
 $('#undo').onclick=undo;
