@@ -250,7 +250,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .hang{min-height:28px}.turnb{font-size:22px}
  .board{padding-top:22px;padding-bottom:22px;gap:6px 8px}.wrap{padding-bottom:12px}
  .bar{margin-top:0;gap:0}.msg{font-size:15px;min-height:1.35em;line-height:1.35}
- .plank .seg button,.plank .acts .btn{min-height:40px}
+ .plank .seg button,.plank .acts .btn{min-height:40px;font-size:17px;padding:0 6px}.plank .seg,.plank .acts{padding:0 5px}
  .orb{transform:translateX(-127px)}.who.them{align-self:center;padding-top:0;--w:min(100cqw,78px)}
  .who .av{max-width:78px}.nm b{font-size:18px}.setup{padding-top:4px;padding-bottom:12px;max-height:calc(100dvh - 8px)}
  .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:84px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
@@ -349,6 +349,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   </div>
   <div class="acts">
    <button class="btn" id="undo" type="button">Undo</button>
+   <button class="btn" id="restart" type="button">Restart</button>
    <button class="btn main" id="new" type="button">New game</button>
   </div>
   </div>
@@ -698,12 +699,12 @@ function render(fx={}){
   const can=canPlay&&!st&&own(i,t)&&c[i]>0;
   el.classList.toggle('can',can);el.disabled=!can;
   el.classList.toggle('cur',fx.cur===i);el.classList.toggle('hit',!!fx.hit&&fx.hit.includes(i));
-  el.setAttribute('aria-label',st?`${nm(i===13?1:0)} store, ${c[i]} seeds`:`${nm(i>6?1:0)} pit ${i>6?i-6:i+1}, ${c[i]} seeds`)}
+  el.setAttribute('aria-label',`${nm(i>6?1:0).replace(/^You$/,'Your')} ${st?'store':'pit '+(i>6?i-6:i+1)}, ${c[i]} seed${c[i]===1?'':'s'}`)}
  const bottomOn=live&&!S.over&&t===mine();
  board.classList.toggle('bot-act',bottomOn);board.classList.toggle('top-act',live&&!S.over&&!bottomOn);
  if(kb&&canPlay&&(document.activeElement===document.body||document.activeElement?.disabled)){const ok=slots.filter(b=>!b.disabled);(ok.find(b=>+b.dataset.i===kbAt)||ok[0])?.focus({preventScroll:true})}
  strip($('#sYou'),mine());strip($('#sThem'),1-mine());
- $('#undo').disabled=busy||!S.hist.length||onl();$('#undo').hidden=onl();
+ $('#undo').disabled=busy||!S.hist.length||onl();$('#undo').hidden=onl();$('#restart').disabled=onl()?!(O.g&&O.seat!=null&&O.g.seq>0):!S.hist.length;
  if(!S.over){let tt='',tc='';
   if(!live)tt=O.R?'Waiting for a friend':'';
   else if(onl()&&!O.ready)tt='';
@@ -732,11 +733,11 @@ const recOf=k=>k&&REC[k]&&typeof REC[k]==='object'?REC[k]:null;
 const recTxt=r=>{if(!r)return'';return r.w+r.l+r.d?`won ${r.w}, lost ${r.l}`:''};
 function tally(res){const k=recKey(),gk=onl()?O.g&&O.g.id:S.key;if(!k||!gk||REC._seen.includes(gk))return;
  const r=REC[k]=recOf(k)||{w:0,l:0,d:0};r[flip()?{w:'l',l:'w',d:'d'}[res]:res]++;REC._seen=[...REC._seen,gk].slice(-60);store('record',REC)}
-function newGame(){gid++;again=false;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;if(ch(S.sel.opp).lv)prefs.bot=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
+function newGame(st){gid++;again=false;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;if(ch(S.sel.opp).lv)prefs.bot=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
  if(S.sel.opp!=='online'&&O.R)leaveRoom();
  S.g={...S.sel};S.hist=[];S.over=false;$('#end').classList.remove('on');ask(false);
- if(onl()){if(O.R&&O.seat!=null)return newOnline();O.g=null;S.pits=pitsFrom(startCounts('classic'));S.turn=0;say('');render();turnMsg();return}
- S.pits=pitsFrom(startCounts(S.g.seeds));S.turn=S.g.first;say(vsBot()?pick(ch(S.g.opp).L.hi):'');render();turnMsg();if(vsBot()&&S.turn===1)bot();else opening()}
+ if(onl()){if(O.R&&O.seat!=null)return newOnline(st);O.g=null;S.pits=pitsFrom(startCounts('classic'));S.turn=0;say('');render();turnMsg();return}
+ S.st=st||{b:startCounts(S.g.seeds),turn:S.g.first};S.pits=pitsFrom(S.st.b);S.turn=S.st.turn;say(vsBot()?pick(ch(S.g.opp).L.hi):'');render();turnMsg();if(vsBot()&&S.turn===1)bot();else opening()}
 
 let again=false; /* the player to move got there by ending in their store */
 async function run(p){
@@ -855,9 +856,9 @@ const WORDS=['acorn','fern','moss','thistle','clover','hazel','willow','bluebell
 const others=()=>O.R?O.R.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===1):[];
 function pub(){store('online',O.R?{code:O.code,creator:O.creator,seat:O.seat,g:O.g,at:O.at}:null);
  if(O.R&&O.ready)O.R.presence({v:1,name:$('#nick').value.trim().slice(0,24),crit:O.alt||S.sel.me,seat:O.seat,g:O.g}).catch(()=>{})}
-function adopt(g){gid++;again=false;busy=false;O.g=g;S.g.mode=g.mode;S.g.seeds=g.seeds==='random'?'random':'classic';ask(false);S.pits=pitsFrom(g.b);S.turn=g.turn;S.over=false;S.hist=[];$('#end').classList.remove('on');render();if(g.over)end();else{turnMsg();if(g.seq===0&&O.seat!=null&&O.vk!==g.id){O.vk=g.id;opening()}}}
-function newOnline(){S.g={...S.sel,opp:'online'};const b=startCounts(S.g.seeds);
- adopt({id:Math.random().toString(36).slice(2,10),t:Date.now(),seq:0,mode:S.g.mode,seeds:S.g.seeds,b,turn:S.g.first===0?O.seat:1-O.seat,over:false,last:null});pub();showSetup(false)}
+function adopt(g){gid++;again=false;busy=false;O.g=g;S.sel.mode=S.g.mode=g.mode;S.sel.seeds=S.g.seeds=g.seeds==='random'?'random':'classic';if(g.seq===0)S.st={b:g.b,turn:g.turn,id:g.id};else if(S.st?.id!==g.id)S.st=null;ask(false);S.pits=pitsFrom(g.b);S.turn=g.turn;S.over=false;S.hist=[];$('#end').classList.remove('on');render();if(g.over)end();else{turnMsg();if(g.seq===0&&O.seat!=null&&O.vk!==g.id){O.vk=g.id;opening()}}}
+function newOnline(st){S.g={...S.sel,opp:'online'};const b=st?st.b:startCounts(S.g.seeds);
+ adopt({id:Math.random().toString(36).slice(2,10),t:Date.now(),seq:0,mode:S.g.mode,seeds:S.g.seeds,b,turn:st?st.turn:S.g.first===0?O.seat:1-O.seat,over:false,last:null});pub();showSetup(false)}
 function moveOnline(p){if(!O.g||busy)return;const r=sim(counts(),p,S.g.mode);O.g={...O.g,seq:O.g.seq+1,b:r.b,turn:r.next,over:r.over,last:{p,s:O.seat}};pub();run(p)}
 function sync(){
  if(!S||!onl()||!O.R||!O.ready)return;
@@ -961,7 +962,7 @@ $('#howX').onclick=()=>{setHow(false);howBtn.focus({preventScroll:true})};
 howBtn.onclick=e=>{e.stopPropagation();setHow(howPop.hidden)};
 document.addEventListener('click',e=>{if(!howPop.hidden&&!howPop.contains(e.target))setHow(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setHow(false);ask(false)}});
-let pend=null;
+let pend=null;const confirmRestart=(t,f)=>{pend=f;$('#confT').textContent=t;$('#confS').hidden=!onl();ask(true)};
 const LBL={mode:{c:'Capture rules',a:'Avalanche rules'},seeds:{classic:'standard seeds',random:'random seeds'}};
 function applyLive(k,v){S.sel[k]=v;savePrefs();ask(false);
  if(onl()){if(O.R&&O.seat!=null)newOnline();else{S.g[k]=v;render()}}else{const o=S.sel.opp;S.sel.opp=S.g.opp;newGame();if(!$('#setup').hidden){S.sel.opp=o;sui()}}}
@@ -969,8 +970,10 @@ for(const g of document.querySelectorAll('.seg[data-live]'))g.addEventListener('
  if(S.g[k]===v){ask(false);return}
  const inGame=!S.over&&(onl()?!!O.g&&O.g.seq>0:S.hist.length>0);
  if(!inGame)return applyLive(k,v);
- pend=[k,v];$('#confT').textContent=`Restart with ${LBL[k][v]}?`;$('#confS').hidden=!onl();ask(true)});
-$('#confYes').onclick=()=>{if(pend)applyLive(...pend);pend=null};
+ confirmRestart(`Restart with ${LBL[k][v]}?`,()=>applyLive(k,v))});
+const restart=()=>{ask(false);S.sel.opp=S.g.opp;newGame(S.st||undefined)};
+$('#restart').onclick=()=>S.over?restart():confirmRestart('Restart this game?',restart);
+$('#confYes').onclick=()=>{const f=pend;pend=null;if(f)f()};
 $('#confNo').onclick=()=>{ask(false);pend=null};
 $('#o-make').onclick=()=>{const a=pick(WORDS),b=pick(WORDS.filter(w=>w!==a));joinRoom(a+'-'+b+'-'+(100+Math.floor(Math.random()*900)),true)};
 $('#o-join').onclick=()=>joinRoom($('#code').value,false);
