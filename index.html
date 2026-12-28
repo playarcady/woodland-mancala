@@ -31,7 +31,8 @@ button{font:inherit;color:inherit}
 #ground{-webkit-mask-image:linear-gradient(transparent,#000 110px);mask-image:linear-gradient(transparent,#000 110px)} /* no seam under the scene */
 .scene svg{position:absolute;inset:0;width:100%;height:calc(100% - 3px);display:block} /* stops short of the edge, so its lighter grass can't show as a line */
 .top{position:absolute;top:0;left:0;right:0;z-index:10;max-width:1100px;margin:0 auto;padding:clamp(14px,2.4vw,26px) 16px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.corner{display:flex;gap:8px;flex:none}
+.top{--out:min(0px,(1100px - 84vw)/2)} /* on wide screens the controls sit clear of the chimney */
+.corner{display:flex;gap:0;flex:none;margin-right:var(--out)}
 .top{flex-wrap:wrap}
 .hang[hidden]{display:none!important}
 .hang{display:flex;justify-content:center;align-items:center;pointer-events:none;margin:0 0 6px}
@@ -48,7 +49,7 @@ font:400 clamp(22px,2.6vw,30px)/1 Macondo,Georgia,serif;text-shadow:0 1px 0 ligh
 .ib svg{width:20px;height:20px}
 .ib[aria-pressed=false]{color:#c9ab84}
 .ib:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.pop{position:absolute;top:calc(100% + 8px);right:16px;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pop{position:absolute;top:calc(100% + 8px);right:calc(16px + var(--out));width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .pop h2{font:400 24px/1.1 Macondo,Georgia,serif;margin:0 0 8px}
 .pop p{margin:0 0 7px;font-size:16px;line-height:1.35}.pop h3{font:400 19px/1.1 Macondo,Georgia,serif;margin:9px 0 1px}.pop p:last-child{margin:0}.demo{display:block;width:100%;max-width:270px;margin:0 auto 9px}
 .fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff27a;box-shadow:0 0 8px 3px rgba(255,236,110,.6);opacity:var(--flies);animation:float 11s ease-in-out infinite;pointer-events:none}
@@ -115,7 +116,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pic b{font:400 19px/1.15 Macondo,Georgia,serif;display:flex;align-items:center;gap:5px}
 .pic i{font-size:15px;line-height:1.25;opacity:.8}.pic small{font-size:13px;line-height:1.25;opacity:.8}
 .pic[aria-pressed=false]{opacity:.6}.pic[aria-pressed=false]:hover{opacity:.9}
-.pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#b4505a 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
+.spd button[aria-pressed=true]::before,.pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#b4505a 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
 #kinds{padding:4px 0 8px}#kinds .pic svg{max-width:104px}#kinds .pic b{font-size:21px}
 .pic.sm{flex:none;width:50px;min-height:62px;padding:2px 0}.pic.sm svg{width:48px}
 .pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
@@ -140,7 +141,10 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 @media(max-width:560px){.acts,.rules{flex:1 1 100%}.ib .lb{display:none}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px}.q{display:none}}
 /* storybook text controls */
 .corner .ib{background:none;box-shadow:none;color:light-dark(#3a2412,#f1e4c4);filter:drop-shadow(0 1px 0 light-dark(rgba(255,250,230,.6),rgba(0,0,0,.5)))}
-.corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}#quick[aria-pressed=true] path{fill:currentColor}
+.corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}
+.spd{display:flex;align-items:center}
+.spd button{border:0;background:none;min-height:44px;padding:0 7px;font:400 19px/1 Macondo,Georgia,serif;color:light-dark(#3a2412,#f1e4c4);opacity:.62;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:8px}
+.spd button[aria-pressed=true],.spd button:hover{opacity:1}.spd button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .corner .ib svg{width:24px;height:24px}
 .bar{justify-content:center;text-align:center;gap:6px}
 .bar .msg{flex-basis:100%}
@@ -285,8 +289,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
 <div class="top">
  <h1>Woodland Mancala</h1>
  <div class="corner">
+  <div class="spd" id="speed" role="group" aria-label="Speed"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Fast</button></div>
   <button class="ib" id="howBtn" type="button" aria-label="How to play" title="How to play" aria-expanded="false" aria-controls="howPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
-  <button class="ib" id="quick" type="button" aria-pressed="false" aria-label="Fast moves" title="Fast moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5v11l8.5-5.5zM12.5 6.5v11l8.5-5.5z"/></svg></button>
   <button class="ib" id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
  </div>
  <div class="pop" id="howPop" hidden>
@@ -449,13 +453,17 @@ ${eye(51,76,3.4)}${eye(69,76,3.4)}${smile(60,86)}${blush(45,84)}${blush(75,84)}
 <path d="M27 57 Q27 30 60 28 Q93 30 93 57 Q60 65 27 57Z" fill="#7a5532"/><path d="M60 28 Q93 30 93 57 Q80 60 68 61 Q88 44 60 28Z" fill="#5c3e22"/>
 <g fill="#946b42"><circle cx="40" cy="46" r="3"/><circle cx="52" cy="40" r="3"/><circle cx="64" cy="38" r="3"/><circle cx="48" cy="52" r="3"/><circle cx="60" cy="49" r="3"/><circle cx="36" cy="54" r="2.5"/></g>
 <path d="M58 29 Q57 17 67 12" stroke="#5a3c20" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-robin:SH+`<path d="M86 70 L112 60 L108 76Z" fill="#5e3d22"/>
-<path d="M24 66 Q22 34 54 30 Q84 28 92 58 Q98 88 68 100 Q32 104 24 66Z" fill="#8a5a36"/><path d="M92 58 Q98 88 68 100 Q86 80 82 56Z" fill="#6d4628"/>
-<path d="M28 64 Q32 92 60 98 Q76 96 76 80 Q70 62 52 58 Q36 56 28 64Z" fill="#e8743a"/>
-<path d="M56 54 Q84 50 90 74 Q72 80 60 70Z" fill="#6d4628"/>
-${eye(40,46,3.6)}<path d="M25 49 L12 53 L25 56Z" fill="#e2a23a"/>
-<g stroke="#5a3c20" stroke-width="2.5" stroke-linecap="round"><path d="M50 100 V110 M60 100 V110"/></g>
-<g transform="translate(2 52) rotate(-12)"><rect width="16" height="11" rx="1.5" fill="#fff6ea"/><path d="M0 1 L8 6 L16 1" stroke="#c9b08a" fill="none" stroke-width="1.4"/></g>`,
+robin:SH+`<path d="M50 100 V109 M44 109.5 H54 M70 100 V109 M66 109.5 H76" fill="none" stroke="#b9772c" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M57 27 Q56 19 63 16 Q62.5 21 66 27Z" fill="#7d5636"/>
+<path d="M60 24 C85 24 96 46 96 68 C96 92 81 105 60 105 C39 105 24 92 24 68 C24 46 35 24 60 24Z" fill="#7d5636"/>
+<path d="M60 24 C85 24 96 46 96 68 C96 92 81 105 60 105 C80 98 88 84 87 64 C86 44 77 30 60 24Z" fill="#64442a"/>
+<ellipse cx="59" cy="88" rx="25" ry="15" fill="#f1e2c3"/>
+<path d="M60 44 C66 35 84 38 85 56 C86 76 74 87 59 87 C44 87 33 76 34 56 C35 38 54 35 60 44Z" fill="#e8743a"/>
+<ellipse cx="47" cy="56" rx="3.7" ry="4.3" fill="#2a1c14"/><circle cx="48.3" cy="54.3" r="1.3" fill="#fff"/><ellipse cx="72" cy="56" rx="3.7" ry="4.3" fill="#2a1c14"/><circle cx="73.3" cy="54.3" r="1.3" fill="#fff"/>
+<path d="M54.5 60.5 Q59.5 58.5 64.5 60.5 Q62.5 66 59.5 68 Q56.5 66 54.5 60.5Z" fill="#eab54e" stroke="#8a5a1c" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="41" cy="64.5" rx="4.2" ry="2.6" fill="#f2a08a" opacity=".85"/><ellipse cx="78" cy="64.5" rx="4.2" ry="2.6" fill="#f2a08a" opacity=".85"/>
+<g transform="translate(59.5 87) rotate(-5)"><rect x="-18" y="-11.5" width="36" height="23" rx="2.5" fill="#fffaf0" stroke="#4a2f18" stroke-width="2"/><path d="M-17 -10 L0 3 L17 -10" fill="none" stroke="#b79f78" stroke-width="2" stroke-linejoin="round"/><circle cy="2.5" r="3.6" fill="#b4505a"/></g>
+<path d="M27 60 Q17 78 30 92 Q38 96 45 91 Q38 78 36 66Z" fill="#5e3d22"/><path d="M93 60 Q103 78 90 91 Q82 95 75 90 Q82 78 84 66Z" fill="#4d311a"/>`,
 rabbit:SH+`<ellipse cx="68" cy="88" rx="30" ry="21" fill="#f1e8da"/><path d="M68 67 A30 21 0 0 1 98 88 Q92 105 72 109 Q94 92 68 67Z" fill="#d8cab4"/>
 <circle cx="98" cy="92" r="7" fill="#fffaf2"/>
 <path d="M36 50 Q24 12 36 8 Q48 12 46 48Z" fill="#f4ecdf"/><path d="M37 44 Q30 18 36 14 Q42 18 42 44Z" fill="#f2b2b8"/>
@@ -646,7 +654,7 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
  new ResizeObserver(draw).observe(board)}
 
 /* where a crown sits on each character's head: left %, top %, tilt */
-const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],rabbit:[42,40,-6],frog:[50,42,0],ladybug:[23,53,-8],acorn:[48,29,-4],robin:[40,30,-8]};
+const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],rabbit:[42,40,-6],frog:[50,42,0],ladybug:[23,53,-8],acorn:[48,29,-4],robin:[50,23,0]};
 /* the very top of each bot's drawing, for the speech bubble: ears and antennae included */
 const TOP={pip:.13,tansy:.05,bramble:.31,owl:.05};
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
@@ -909,7 +917,8 @@ $('#cancel').onclick=closeSetup;
 $('#startBtn').onclick=()=>{showSetup(false);newGame()};
 $('#again').onclick=()=>{S.sel.opp=S.g.opp;newGame();if(!$('#setup').hidden)showSetup(false)};
 $('#undo').onclick=undo;
-$('#quick').onclick=()=>{S.quick=!S.quick;$('#quick').setAttribute('aria-pressed',S.quick);savePrefs();const t=S.quick?'Fast moves on':'Fast moves off';msg(t);setTimeout(()=>{if($('#msg').textContent===t)msg('')},1600)};
+const speedUI=()=>{for(const b of $('#speed').children)b.setAttribute('aria-pressed',S.quick===(b.dataset.v==='1'))};
+$('#speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.quick=b.dataset.v==='1';speedUI();savePrefs()};
 const soundUI=()=>{$('#sound').setAttribute('aria-pressed',S.sound);$('#wave').style.display=S.sound?'':'none';$('#mute').style.display=S.sound?'none':''};
 $('#sound').onclick=()=>{S.sound=!S.sound;soundUI();savePrefs();if(S.sound)SFX.extra()};
 const howBtn=$('#howBtn'),howPop=$('#howPop');
@@ -946,7 +955,7 @@ function start(d){
  S=fresh();if(link)S.sel.opp='online';else if(S.sel.opp==='online'&&!store('online')?.code)S.sel.opp=lastOpp();
  if(d&&d.pits&&d.g&&d.sel&&d.g.opp!=='online'){S={...S,...d};render();if(S.over)end();else{turnMsg();if(vsBot()&&S.turn===1)bot()}}
  else newGame();
- $('#quick').setAttribute('aria-pressed',S.quick);soundUI();
+ speedUI();soundUI();
  if(vsBot()&&!d?.pits)say(pick(ch(S.g.opp).L.hi));
  if(onl())roomP.then(a=>{const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else{if(inv){$('#code').value=inv;O.inv=true}showSetup(true);if(inv)$($('#nick').value?'#o-join':'#nick').focus()}})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
