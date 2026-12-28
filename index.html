@@ -67,20 +67,18 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .store .sd{width:calc(24% * var(--s,1))}
 .sd.new{animation:drop .3s ease-out}
 @keyframes drop{0%{transform:translate(-50%,-110%) rotate(var(--r,0deg)) scale(1.3);opacity:.3}70%{transform:translate(-50%,-44%) rotate(var(--r,0deg)) scale(.95);opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--r,0deg))}}
-.end{position:absolute;inset:0 0 20px;display:none;place-items:center;z-index:4;border-radius:clamp(36px,8vw,96px);background:rgba(30,18,6,.55)}
+.end{position:absolute;inset:0 0 20px;display:none;place-items:center;z-index:4;border-radius:clamp(36px,8vw,96px);background:rgba(30,18,6,.22)}
 .end.on{display:grid}
-.card{background:var(--paper);color:var(--pink);border-radius:14px;padding:16px 22px 18px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25);max-width:92%}
-.card h2{font:400 clamp(28px,4.4vw,40px)/1.05 Macondo,Georgia,serif;margin:0}
-.card table{margin:8px auto 14px;border-collapse:collapse}
-.card th,.card td{padding:3px 12px;line-height:1.1}
-.card thead th{font:400 21px/1.1 Macondo,Georgia,serif;max-width:7.5em;overflow-wrap:anywhere;vertical-align:bottom}
-.card tbody th{font-weight:500;font-size:15px;text-align:left;padding-left:0;white-space:nowrap}
-.card td{font-weight:800;font-size:18px;font-variant-numeric:lining-nums}
-.card .big td{font:400 36px/1.1 Macondo,Georgia,serif}
-.card tbody tr+tr>*{border-top:1px solid var(--line);padding-top:7px}
-.card .big>*{padding-bottom:7px}
+.card{background:var(--paper);color:var(--pink);border-radius:12px;padding:9px 16px 11px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.2);max-width:92%}
+.card h2{font:400 23px/1.1 Macondo,Georgia,serif;margin:0}
+.card table{margin:3px auto 7px;border-collapse:collapse}
+.card th,.card td{padding:1px 8px;font-size:15px;line-height:1.25;font-variant-numeric:lining-nums}
+.card thead th{font:400 16px/1.2 Macondo,Georgia,serif;max-width:7.5em;overflow-wrap:anywhere;vertical-align:bottom}
+.card tbody th{font-weight:500;font-size:13px;text-align:left;padding-left:0;white-space:nowrap}
+.card td{font-weight:800}
 .card .m{color:light-dark(#8a5a0c,#f0cd84)}.card .t{color:light-dark(#97324a,#f2a9b6)}
-.card .btn{margin:2px}
+.card .btn{min-height:34px;padding:0 14px;font-size:14px}
+@media(max-width:700px){.card{padding:5px 12px 7px}.card h2{font-size:19px}.card table{margin:0 auto 4px}.card th,.card td{font-size:13px;line-height:1.2}.card thead th{font-size:14px}.card tbody th{font-size:12px}}
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
 .rules{display:flex;flex-wrap:wrap;gap:8px}
@@ -105,6 +103,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .chip small{display:flex;align-items:center;gap:5px;font-size:13px;opacity:.8}
 .chip[aria-pressed=true]{border-color:#c48a3c;background:light-dark(#fde9b8,#3a3a24)}
 .dots{display:inline-flex;gap:2px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:#b8814a}
+.srow .seg{justify-self:start}
 .seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:9px;background:#4e2f14;box-shadow:inset 0 2px 4px rgba(0,0,0,.4),0 1px 0 rgba(255,225,180,.2)}
 .seg button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:7px;font-weight:800;cursor:pointer;color:#e9d2ac}
 .seg button[aria-pressed=true]{background:linear-gradient(#c79659,#a8743e);color:#2e1a08;box-shadow:inset 0 1px 0 rgba(255,235,200,.5),0 1px 0 rgba(0,0,0,.3)}
@@ -113,6 +112,9 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .setup input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1b241b);color:var(--pink);width:min(100%,200px)}
 /* someone who opened an invite link only needs their name, the code and Join */
 .inv .srow:not(#nameRow):not(#onlineRow),.inv #o-out .orow:first-child,.inv #resetRec{display:none}
+.inv #nameRow{border-top:0}
+/* first step: only the three ways to play */
+.pick .srow:not(#kindRow),.pick #startBtn,.pick #resetRec{display:none}
 .ol{min-width:6.6em;font-weight:700}
 .orow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #o-code{font:400 28px/1 Macondo,Georgia,serif}
@@ -275,7 +277,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  <div class="who them" id="sThem"><span class="q" id="quip" aria-live="polite"></span><div class="av"></div><div class="nm"><b></b><small></small></div></div>
  <div class="wrap">
   <div class="board" id="board"></div>
-  <div class="end" id="end"><div class="card"><h2 id="endT">You win!</h2><table id="endS"></table><button class="btn main" id="again" type="button">Play again</button><button class="btn" id="change" type="button">Change setup</button></div></div>
+  <div class="end" id="end"><div class="card"><h2 id="endT">You win!</h2><table id="endS"></table><button class="btn main" id="again" type="button">Play again</button></div></div>
  </div>
  <div class="who you" id="sYou"><div class="av"></div><div class="nm"><b></b><small></small></div></div>
  </div>
@@ -297,8 +299,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  <div class="confirm" id="confirm" hidden><span id="confT"></span><button class="btn main" id="confYes" type="button">Restart</button><button class="btn" id="confNo" type="button">Keep playing</button></div>
 
  <section class="setup" id="setup" hidden aria-label="New game setup">
+  <div class="srow" id="kindRow"><span class="sl">Play</span><div class="chips" id="kinds"></div></div>
+  <div class="srow" id="oppRow"><span class="sl">Opponent</span><div class="chips" id="oppChips"></div></div>
   <div class="srow" id="nameRow"><label class="sl" for="nick">Your name</label><div><input id="nick" maxlength="24" autocomplete="nickname"></div></div>
-  <div class="srow"><span class="sl">Opponent</span><div class="chips" id="oppChips"></div></div>
   <div class="srow" id="onlineRow" hidden><span class="sl">Online</span><div>
    <p id="o-wait">Connecting…</p>
    <p id="o-na" hidden>Online play works on the published page, with people you've shared it with.</p>
@@ -311,8 +314,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
     <div id="o-in" hidden><div class="orow">Room <strong id="o-code"></strong><button class="btn main" id="o-copy" type="button">Copy invite link</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
    </div>
   </div></div>
-  <div class="srow"><span class="sl">First move</span><div class="seg" data-k="first"><button type="button" data-v="0" id="f0">You</button><button type="button" data-v="1" id="f1">Them</button></div></div>
-  <div class="srow"><span class="sl">Play as</span><div class="chips" id="meChips"></div></div>
+  <div class="srow" id="firstRow"><span class="sl">First move</span><div class="seg" data-k="first"><button type="button" data-v="0" id="f0">You</button><button type="button" data-v="1" id="f1">Them</button></div></div>
+  <div class="srow" id="meRow"><span class="sl">Play as</span><div class="chips" id="meChips"></div></div>
   <div class="go"><button class="btn" id="resetRec" type="button" style="margin-right:auto">Reset record</button><button class="btn" id="cancel" type="button">Back to game</button><button class="btn main" id="startBtn" type="button">Start game</button></div>
  </section>
 
@@ -541,21 +544,24 @@ function vo(f,to,dur,vol,type,when=0,atk=.02){const a=ac();if(!a)return;const t=
 let pbuf=null;
 function puff(when,dur,vol,freq){const a=ac();if(!a)return;if(!pbuf){pbuf=a.createBuffer(1,Math.floor(a.sampleRate*.3),a.sampleRate);const d=pbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=pbuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.02)}
-/* a small round hoot: the pitch lifts a little and settles, with a touch of breath. A long downward slide sounds like a ghost. */
-function hoot(when,f,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+when;
- for(const[m,v]of[[1,vol],[2,vol*.1]]){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f*m*.93,t);o.frequency.linearRampToValueAtTime(f*m,t+dur*.35);o.frequency.linearRampToValueAtTime(f*m*.97,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+dur*.55);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
- puff(when,dur*.8,vol*.14,1100)}
+/* an owl's hoot is nearly one steady pitch, like blowing across a bottle: a soft start, breath around the note, and a small dip as it fades */
+let hbuf=null;
+function hoot(when,f,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+when,out=a.createGain(),atk=Math.min(.07,dur*.35),rel=Math.min(.16,dur*.45);
+ out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol,t+atk);out.gain.setValueAtTime(vol,t+dur-rel);out.gain.linearRampToValueAtTime(0,t+dur);out.connect(a.destination);
+ for(const[m,v]of[[1,1],[2,.14],[3,.035]]){const o=a.createOscillator(),g=a.createGain();g.gain.value=v;o.frequency.setValueAtTime(f*m*.9,t);o.frequency.linearRampToValueAtTime(f*m,t+atk);o.frequency.setValueAtTime(f*m,t+dur-rel);o.frequency.linearRampToValueAtTime(f*m*.94,t+dur);
+  if(dur>.3){const l=a.createOscillator(),d=a.createGain();l.frequency.value=6;d.gain.setValueAtTime(0,t);d.gain.linearRampToValueAtTime(f*m*.012,t+dur*.6);l.connect(d).connect(o.frequency);l.start(t);l.stop(t+dur)}
+  o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02)}
+ if(!hbuf){hbuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=hbuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
+ const n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=hbuf;b.type='bandpass';b.frequency.value=f*1.15;b.Q.value=3;g.gain.value=.9;n.connect(b).connect(g).connect(out);n.start(t);n.stop(t+dur+.02)}
 const VOICE={
- owl:()=>{hoot(0,640,.14,.06);hoot(.23,660,.11,.05);hoot(.38,650,.27,.065)},
+ owl:()=>{hoot(0,415,.2,.085);hoot(.36,415,.13,.075);hoot(.55,415,.52,.095)},
  pip:()=>{vo(260,640,.12,.07,'sine',0,.01);vo(560,780,.08,.045,'sine',.14,.005)},
  tansy:()=>{for(let k=0;k<4;k++)tick(k*.05,.08,3200+k*300);vo(1700,2150,.06,.03,'sine',.23,.005)},
  bramble:()=>{puff(0,.09,.09,900);puff(.13,.09,.09,1050);vo(950,1250,.07,.03,'sine',.29,.005)},
  robin:()=>{vo(2600,3900,.07,.04,'sine',0,.005);vo(2800,4200,.08,.04,'sine',.11,.005);vo(3600,2900,.09,.035,'sine',.23,.005)},
  rabbit:()=>{vo(150,90,.09,.12,'sine',0,.003);vo(1500,1900,.05,.025,'sine',.13,.005);vo(1500,1900,.05,.025,'sine',.21,.005)},
  frog:()=>{vo(340,290,.08,.06,'triangle',0,.005);vo(310,250,.14,.06,'triangle',.11,.005)},
- ladybug:()=>{const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();o.frequency.value=560;l.frequency.value=38;lg.gain.value=.022;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+.03);g.gain.linearRampToValueAtTime(0,t+.3);l.connect(lg).connect(g.gain);o.connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+.32);l.stop(t+.32)},
+ ladybug:()=>{for(let k=0;k<5;k++)puff(k*.036,.03,.05,1500+k*260);tone(1319,.12,.028,'sine',.2);tone(1760,.2,.026,'sine',.28)},
  acorn:()=>{tick(0,.2,700);tick(.12,.2,760);vo(520,470,.06,.04,'triangle',0,.003)}};
 const voice=id=>{const f=VOICE[id];if(f)try{f()}catch(e){}};
 
@@ -575,7 +581,7 @@ const view=d=>onl()&&O.seat===1?(d+7)%14:d;
 const myName=()=>$('#nick').value.trim().slice(0,24)||'You';
 const nm=p=>onl()?(p===O.seat?myName():O.names[p]||(O.seat==null?'Player '+(p+1):'Friend')):vsBot()?(p?ch(S.g.opp).name:myName()):'Player '+(p+1);
 const av=p=>onl()?(p===O.seat?S.g.me:CRIT.includes(O.crit[p])?O.crit[p]:'robin'):vsBot()?(p?ch(S.g.opp).art:S.g.me):(p?'acorn':S.g.me);
-const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24)});
+const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,bot:prefs.bot,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24)});
 
 /* board */
 const board=$('#board');
@@ -642,7 +648,7 @@ const recOf=k=>k&&REC[k]&&typeof REC[k]==='object'?REC[k]:null;
 const recTxt=r=>{if(!r)return'';return r.w+r.l+r.d?`won ${r.w}, lost ${r.l}`:''};
 function tally(res){const k=recKey(),gk=onl()?O.g&&O.g.id:S.key;if(!k||!gk||REC._seen.includes(gk))return;
  const r=REC[k]=recOf(k)||{w:0,l:0,d:0};r[res]++;REC._seen=[...REC._seen,gk].slice(-60);store('record',REC)}
-function newGame(){gid++;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
+function newGame(){gid++;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;if(ch(S.sel.opp).lv)prefs.bot=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
  if(S.sel.opp!=='online'&&O.R)leaveRoom();
  S.g={...S.sel};S.hist=[];S.over=false;$('#end').classList.remove('on');$('#confirm').hidden=true;
  if(onl()){if(O.R&&O.seat!=null)return newOnline();O.g=null;S.pits=pitsFrom(startCounts('classic'));S.turn=0;say('');render();turnMsg();return}
@@ -678,7 +684,7 @@ async function bot(){const my=gid,o=ch(S.g.opp);busy=true;render();
 function score(ms,a,b,r){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const row=(c,l,x,y)=>{const t=el('tr',c),h=el('th','',l);h.scope='row';t.append(h,el('td','t',y),el('td','m',x));return t};
  const hd=el('thead'),hr=el('tr'),bd=el('tbody');hr.append(el('td'),el('th','t',nm(1-ms)),el('th','m',nm(ms)));hd.append(hr);
- bd.append(row('big','Seeds',a,b));if(r&&r.w+r.l)bd.append(row('','Games won',r.w,r.l));$('#endS').replaceChildren(hd,bd)}
+ bd.append(row('','Seeds',a,b));if(r&&r.w+r.l)bd.append(row('','Games won',r.w,r.l));$('#endS').replaceChildren(hd,bd)}
 function end(){S.over=true;
  const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;let T;
  if(meP)tally(a>b?'w':a<b?'l':'d');render();
@@ -782,7 +788,7 @@ function sync(){
  adopt(best);pub()}
 async function joinRoom(code,creator){
  code=normCode(code);if(!roomApi||O.joining)return;if(!code){O.err='Type the room code your friend sent you.';sui();return}
- O.joining=true;O.inv=false;O.err='';$('#code').value='';if(S.sel.opp!=='online'){S.sel.opp='online'}
+ O.joining=true;O.inv=false;kind='online';O.err='';$('#code').value='';if(S.sel.opp!=='online'){S.sel.opp='online'}
  if(O.R)await leaveRoom();
  if(!onl()){S.g={...S.sel};newGame()}
  sui();const saved=store('online');
@@ -803,8 +809,13 @@ async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null
 /* ---------- setup panel ---------- */
 const dots=n=>`<span class="dots">${[1,2,3,4].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span>`;
 const chip=(v,art,name,sub,on)=>`<button class="chip" type="button" data-v="${v}" aria-pressed="${on}">${svg(art)}<span><b>${name}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+const KIND=[['cpu','pip','Computer'],['online','robin','Online'],['friend','acorn','Pass and play']];
+let kind=null; /* what was picked in the open panel; null shows just the three choices */
+const bot1=()=>ch(S.g.opp).lv?S.g.opp:CH.some(c=>c.lv&&c.id===prefs.bot)?prefs.bot:'pip';
 function sui(){if(!S)return;const s=S.sel;
- $('#oppChips').innerHTML=CH.map(c=>chip(c.id,c.art,c.name,(c.lv?dots(c.lv):'')+c.level+(c.lv&&recOf(c.id)?' · '+recTxt(recOf(c.id)):''),s.opp===c.id)).join('');
+ $('#kinds').innerHTML=KIND.map(([v,a,n])=>chip(v,a,n,'',kind===v)).join('');$('#setup').classList.toggle('pick',!kind);
+ $('#oppRow').hidden=kind!=='cpu';$('#resetRec').hidden=kind!=='cpu';
+ $('#oppChips').innerHTML=CH.filter(c=>c.lv).map(c=>chip(c.id,c.art,c.name,dots(c.lv)+c.level+(recOf(c.id)?' · '+recTxt(recOf(c.id)):''),s.opp===c.id)).join('');
  $('#meChips').innerHTML=CRIT.map(id=>chip(id,id,CN[id],'',s.me===id)).join('');
  for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(s[g.dataset.k])===b.dataset.v);
  $('#f0').textContent=s.opp==='friend'?'Player 1':'You';$('#f1').textContent=s.opp==='friend'?'Player 2':s.opp==='online'?'Friend':'Them';
@@ -814,22 +825,23 @@ function sui(){if(!S)return;const s=S.sel;
  $('#o-make').disabled=$('#o-join').disabled=O.joining;
  $('#o-stat').textContent=O.joining?'Connecting…':O.err||'';$('#o-stat').hidden=!!O.R||!$('#o-stat').textContent;
  if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:!O.creator?'No one else is in this room yet. Check the code with your friend, then wait here.':(window.claude?'Send the code to your friend. They open this page, pick Online and join with it. They need access to the page, so share it with them first.':'Send your friend the link, or tell them the code. The game starts when they join.')}
- {const wait4=o&&(!O.R||O.seat==null?'Create or join a room':O.names[1-O.seat]==null?'Waiting for friend':'');$('#startBtn').disabled=!!wait4;$('#startBtn').textContent=wait4||'Start game'}
+ {const wait4=o&&(!O.R||O.seat==null||O.names[1-O.seat]==null)?'Waiting for friend':'';$('#startBtn').hidden=o&&!O.R;$('#startBtn').disabled=!!wait4;$('#startBtn').textContent=wait4||'Start game'}
  $('#o-copy').textContent=window.claude?'Copy code':'Copy invite link';
  savePrefs();render()}
 const lastOpp=()=>CH.some(c=>c.id===prefs.last&&c.id!=='online')?prefs.last:'pip';
 const offline=()=>{S.sel.opp=lastOpp();newGame()};
 /* back to the board: drop choices that weren't started, and never leave a board that can't be played */
 function closeSetup(){showSetup(false);if(O.joining)return;if(onl()&&!O.R)offline();else S.sel.opp=S.g.opp}
-function showSetup(on){if(!on)O.inv=false;$('#setup').hidden=!on;if(on){sui();const o=S.sel.opp==='online';$('#setup').scrollIntoView({behavior:reduce?'auto':'smooth',block:o?'end':'nearest'})}}
+const toSetup=()=>{const p=$('#setup');p.scrollIntoView({behavior:reduce?'auto':'smooth',block:p.offsetHeight>innerHeight?'start':'nearest'})};
+function showSetup(on){if(!on)O.inv=false;$('#setup').hidden=!on;if(on){kind=O.R||O.joining||O.inv?'online':null;if(kind)S.sel.opp=kind;sui();toSetup()}}
 
 /* ---------- events ---------- */
 board.addEventListener('click',e=>{const b=e.target.closest('.pit');if(!b||!b.classList.contains('can'))return;const i=view(+b.dataset.i);onl()?moveOnline(i):run(i)});
-$('#oppChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){S.sel.opp=c.dataset.v;if(S.sel.opp==='online')showSetup(true);else sui()}});
+$('#oppChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){S.sel.opp=c.dataset.v;sui()}});
+$('#kinds').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;kind=c.dataset.v;S.sel.opp=kind==='cpu'?bot1():kind;sui();$(`#kinds [data-v=${kind}]`).focus({preventScroll:true});toSetup()});
 $('#meChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){S.sel.me=c.dataset.v;if(onl()&&!S.over){S.g.me=S.sel.me;pub()}sui()}});
 for(const g of document.querySelectorAll('.seg[data-k]'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;S.sel[k]=k==='first'?+b.dataset.v:b.dataset.v;sui()});
 $('#new').onclick=()=>showSetup(true);
-$('#change').onclick=()=>showSetup(true);
 $('#cancel').onclick=closeSetup;
 {const rb=$('#resetRec');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset record'},3000);rb.textContent='Tap again to reset';return}
  clearTimeout(armed);armed=0;REC={_seen:REC._seen};store('record',REC);rb.textContent='Record cleared';setTimeout(()=>rb.textContent='Reset record',1500);sui()}}
