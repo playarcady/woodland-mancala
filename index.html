@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Woodland mancala</title>
+<title>Woodland Mancala</title>
 <meta name="claude:search" content="A storybook mancala game on a wooden board in a meadow, with a thatched cottage and fir trees behind. Play Capture (standard Kalah) or Avalanche rules, with a classic or random start, against woodland bots from easy to expert, a friend on the same screen, or a friend online with a room code. Pick a rabbit, frog or ladybug to play as; seeds click softly as they are sown, and each character makes a tiny sound on its turn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -494,7 +494,7 @@ const pitsFrom=b=>{let id=0;return b.map((n,i)=>[...Array(n)].map(()=>({id:id,c:
 
 /* ---------- ground details below the scene ---------- */
 {const gr=$('#ground'),sc=$('.scene');let lk='';
- const draw=()=>{const top=sc.offsetHeight,W=document.documentElement.clientWidth,H=Math.max(0,document.documentElement.scrollHeight-top);const k=W+'x'+H+'x'+top;if(k===lk||!W||!H)return;lk=k;
+ const draw=()=>{const top=sc.offsetHeight,W=document.documentElement.clientWidth,H=Math.max(0,Math.max(innerHeight,document.body.offsetHeight)-top);const k=W+'x'+H+'x'+top;if(k===lk||!W||!H)return;lk=k;
   let q=777;const Rn=()=>{q=(q*16807)%2147483647;return(q-1)/2147483646};
   gr.style.top=top+'px';gr.style.height=H+'px';gr.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const keep=[...document.querySelectorAll('.who,.plank,.wrap')].map(e=>{const r=e.getBoundingClientRect(),y0=r.top+scrollY-top;return[r.left-18,y0-14,r.right+18,y0+r.height+14]});
@@ -664,7 +664,50 @@ function undo(){if(busy||!S.hist.length||onl())return;gid++;let s;
 
 /* ---------- online rooms ---------- */
 let roomApi;
-const roomP=(async()=>{await wait(0);try{return window.claude&&typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){return null}})();
+/* Rooms on an ordinary web page: the room's creator hosts, everyone else connects straight to them.
+   Same shape as claude.ai's room: join(name) -> {peers, presence, onPeers, leave}. */
+const PEER_PRE='woodland-mancala-',BEAT=4000,GONE=16000;
+const loadPeer=()=>new Promise((ok,no)=>{if(window.Peer)return ok();const t=document.createElement('script');t.src='peerjs.min.js';t.onload=()=>ok();t.onerror=no;document.head.append(t)});
+function peerRoom(name,host){return new Promise((ok,no)=>{
+ const id=PEER_PRE+name,links=new Map(),subs=[];
+ let peer=null,mine=null,seen=[],up=null,heard=0,done=false,joined=false,tries=0,n=0,retry=0;
+ const fire=()=>subs.forEach(f=>f(seen));
+ const send=(c,m)=>{try{if(c&&c.open)c.send(m)}catch(e){}};
+ const relay=()=>{const all=[...links].filter(([,l])=>l.p);seen=all.map(([,l])=>({id:l.id,presence:l.p}));
+  for(const [c] of links)send(c,{t:'s',list:[...(mine?[{id:'host',presence:mine}]:[]),...all.filter(([o])=>o!==c).map(([,l])=>({id:l.id,presence:l.p}))]});fire()};
+ const api={peers:()=>seen,onPeers:f=>{subs.push(f);f(seen)},
+  presence:async p=>{mine=p;if(host)relay();else send(up,{t:'p',p})},
+  leave:async()=>{stop()}};
+ const beat=setInterval(()=>{const now=Date.now();
+  if(host){for(const [c,l] of links){if(now-l.at>GONE)drop(c);else send(c,{t:'b'})}}
+  else if(up&&up.open){if(now-heard>GONE)lost();else send(up,{t:'b'})}},BEAT);
+ const bye=()=>{if(peer)peer.destroy()};
+ function stop(){done=true;clearInterval(beat);clearTimeout(retry);removeEventListener('pagehide',bye);bye()}
+ function fail(){if(done)return;stop();no(new Error('room'))}
+ function drop(c){if(!links.delete(c))return;try{c.close()}catch(e){}relay()}
+ function lost(){if(done||host)return;const c=up;up=null;try{c&&c.close()}catch(e){}if(seen.length){seen=[];fire()}again()}
+ function again(){if(done)return;if(!joined&&++tries>3)return fail();clearTimeout(retry);retry=setTimeout(open,joined?2500:1200)}
+ function open(){if(done)return;if(peer)peer.destroy();
+  const me=peer=host?new Peer(id):new Peer();const cur=()=>!done&&peer===me;
+  me.on('open',()=>{if(!cur())return;if(host){if(!joined){joined=true;ok(api)}return}
+   const c=up=me.connect(id,{reliable:true,serialization:'json'});
+   const slow=setTimeout(()=>{if(cur()&&up===c&&!c.open)lost()},12000);
+   c.on('open',()=>{clearTimeout(slow);heard=Date.now();if(mine)send(c,{t:'p',p:mine});if(!joined){joined=true;ok(api)}});
+   c.on('data',m=>{if(up!==c||!m||typeof m!=='object')return;heard=Date.now();
+    if(m.t==='s'&&Array.isArray(m.list)){seen=m.list.filter(x=>x&&x.presence&&typeof x.presence==='object').slice(0,12);fire()}});
+   c.on('close',()=>{if(up===c)lost()})});
+  me.on('connection',c=>{if(!cur()||!host||links.size>=8)return c.close();
+   c.on('open',()=>{links.set(c,{id:'g'+(++n),p:null,at:Date.now()});relay()});
+   c.on('data',m=>{const l=links.get(c);if(!l||!m||typeof m!=='object')return;l.at=Date.now();if(m.t==='p'&&m.p&&typeof m.p==='object'){l.p=m.p;relay()}});
+   c.on('close',()=>drop(c))});
+  me.on('disconnected',()=>{setTimeout(()=>{if(cur()&&me.disconnected&&!me.destroyed)me.reconnect()},2000)});
+  me.on('error',e=>{if(!cur())return;
+   if(host){if(!joined||me.destroyed)again()}
+   else if(e.type==='peer-unavailable'||me.destroyed){if(up&&up.open)return;up=null;again()}})}
+ addEventListener('pagehide',bye);open()})}
+const roomP=(async()=>{await wait(0);
+ if(!window.claude){try{await loadPeer();return{join:peerRoom}}catch(e){return null}}
+ try{return typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){return null}})();
 roomP.then(a=>{roomApi=a||null;if(S)sui()});
 const okG=g=>!!g&&typeof g==='object'&&typeof g.id==='string'&&g.id.length<24&&Number.isFinite(g.t)&&Number.isInteger(g.seq)&&g.seq>=0&&(g.mode==='c'||g.mode==='a')&&(g.turn===0||g.turn===1)&&Array.isArray(g.b)&&g.b.length===14&&g.b.every(n=>Number.isInteger(n)&&n>=0)&&g.b.reduce((x,y)=>x+y,0)===48;
 const normCode=s=>String(s||'').toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+/,'').slice(0,30);
@@ -696,7 +739,7 @@ async function joinRoom(code,creator){
  if(O.R)await leaveRoom();
  if(!onl()){S.g={...S.sel};newGame()}
  sui();const saved=store('online');
- try{const R=await roomApi.join('wm-'+code);
+ try{const R=await(window.claude?roomApi.join('wm-'+code):roomApi.join(code,creator));
   Object.assign(O,{R,code,creator,seat:null,names:{},crit:{},g:null,ready:false,nk:''});
   if(saved&&saved.code===code&&okG(saved.g))adopt(saved.g);
   R.onPeers(()=>sync(),()=>msg('The room connection closed. Reload to rejoin.'));
@@ -719,10 +762,10 @@ function sui(){if(!S)return;const s=S.sel;
  for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(s[g.dataset.k])===b.dataset.v);
  $('#f0').textContent=s.opp==='friend'?'Player 1':'You';$('#f1').textContent=s.opp==='friend'?'Player 2':s.opp==='online'?'Friend':'Them';
  const o=s.opp==='online';$('#onlineRow').hidden=!o;
- $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;$('#o-ok').hidden=!roomApi;
+ $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='Online play could not load. Check your connection and reload.';$('#o-ok').hidden=!roomApi;
  $('#o-out').hidden=!!O.R;$('#o-in').hidden=!O.R;$('#o-code').textContent=O.code;
  $('#o-make').disabled=$('#o-join').disabled=O.joining;
- if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:'Send the code to your friend. They open this page, pick Online and join with it. They need access to the page, so share it with them first.'}
+ if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:'Send the code to your friend. They open this page, pick Online and join with it.'+(window.claude?' They need access to the page, so share it with them first.':'')}
  $('#startBtn').disabled=o&&!(O.R&&O.seat!=null);
  savePrefs();render()}
 function showSetup(on){$('#setup').hidden=!on;if(on){sui();$('#setup').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}}
