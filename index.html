@@ -40,6 +40,7 @@ font:400 clamp(22px,2.6vw,30px)/1 Macondo,Georgia,serif;text-shadow:0 1px 0 ligh
 .turnb.them .ta{box-shadow:0 0 0 2px var(--berry)}
 .ta svg{width:100%;height:100%;display:block}
 .turnb.done .ta{display:none}
+.turnb.done{visibility:hidden} /* the card already says who won */
 .turnb.bump{animation:capin .45s ease-out}
 @keyframes capin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .ib{min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:linear-gradient(#9a6537,#7d4f28);color:#fbead0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgba(255,225,180,.3),0 3px 0 #4a2c12}
@@ -70,7 +71,15 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .end.on{display:grid}
 .card{background:var(--paper);color:var(--pink);border-radius:14px;padding:16px 22px 18px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25);max-width:92%}
 .card h2{font:400 clamp(28px,4.4vw,40px)/1.05 Macondo,Georgia,serif;margin:0}
-.card p{margin:4px 0 12px;font-weight:800;white-space:pre-line}
+.card table{margin:8px auto 14px;border-collapse:collapse}
+.card th,.card td{padding:3px 12px;line-height:1.1}
+.card thead th{font:400 21px/1.1 Macondo,Georgia,serif;max-width:7.5em;overflow-wrap:anywhere;vertical-align:bottom}
+.card tbody th{font-weight:500;font-size:15px;text-align:left;padding-left:0;white-space:nowrap}
+.card td{font-weight:800;font-size:18px;font-variant-numeric:lining-nums}
+.card .big td{font:400 36px/1.1 Macondo,Georgia,serif}
+.card tbody tr+tr>*{border-top:1px solid var(--line);padding-top:7px}
+.card .big>*{padding-bottom:7px}
+.card .m{color:light-dark(#8a5a0c,#f0cd84)}.card .t{color:light-dark(#97324a,#f2a9b6)}
 .card .btn{margin:2px}
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
@@ -266,7 +275,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  <div class="who them" id="sThem"><span class="q" id="quip" aria-live="polite"></span><div class="av"></div><div class="nm"><b></b><small></small></div></div>
  <div class="wrap">
   <div class="board" id="board"></div>
-  <div class="end" id="end"><div class="card"><h2 id="endT">You win!</h2><p id="endS"></p><button class="btn main" id="again" type="button">Play again</button><button class="btn" id="change" type="button">Change setup</button></div></div>
+  <div class="end" id="end"><div class="card"><h2 id="endT">You win!</h2><table id="endS"></table><button class="btn main" id="again" type="button">Play again</button><button class="btn" id="change" type="button">Change setup</button></div></div>
  </div>
  <div class="who you" id="sYou"><div class="av"></div><div class="nm"><b></b><small></small></div></div>
  </div>
@@ -532,8 +541,13 @@ function vo(f,to,dur,vol,type,when=0,atk=.02){const a=ac();if(!a)return;const t=
 let pbuf=null;
 function puff(when,dur,vol,freq){const a=ac();if(!a)return;if(!pbuf){pbuf=a.createBuffer(1,Math.floor(a.sampleRate*.3),a.sampleRate);const d=pbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=pbuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.02)}
+/* a small round hoot: the pitch lifts a little and settles, with a touch of breath. A long downward slide sounds like a ghost. */
+function hoot(when,f,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+when;
+ for(const[m,v]of[[1,vol],[2,vol*.1]]){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f*m*.93,t);o.frequency.linearRampToValueAtTime(f*m,t+dur*.35);o.frequency.linearRampToValueAtTime(f*m*.97,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+dur*.55);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+ puff(when,dur*.8,vol*.14,1100)}
 const VOICE={
- owl:()=>{vo(470,405,.28,.07,'sine',0,.07);vo(440,360,.38,.07,'sine',.34,.07)},
+ owl:()=>{hoot(0,640,.14,.06);hoot(.23,660,.11,.05);hoot(.38,650,.27,.065)},
  pip:()=>{vo(260,640,.12,.07,'sine',0,.01);vo(560,780,.08,.045,'sine',.14,.005)},
  tansy:()=>{for(let k=0;k<4;k++)tick(k*.05,.08,3200+k*300);vo(1700,2150,.06,.03,'sine',.23,.005)},
  bramble:()=>{puff(0,.09,.09,900);puff(.13,.09,.09,1050);vo(950,1250,.07,.03,'sine',.29,.005)},
@@ -660,13 +674,18 @@ async function bot(){const my=gid,o=ch(S.g.opp);busy=true;render();
  const m=choose(counts(),1,o.lv,S.g.mode);
  render({cur:m});await wait(S.quick?150:350);if(my!==gid)return;run(m)}
 
+/* end card: one column per player, so every number sits under its owner */
+function score(ms,a,b,r){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ const row=(c,l,x,y)=>{const t=el('tr',c),h=el('th','',l);h.scope='row';t.append(h,el('td','t',y),el('td','m',x));return t};
+ const hd=el('thead'),hr=el('tr'),bd=el('tbody');hr.append(el('td'),el('th','t',nm(1-ms)),el('th','m',nm(ms)));hd.append(hr);
+ bd.append(row('big','Seeds',a,b));if(r&&r.w+r.l)bd.append(row('','Games won',r.w,r.l));$('#endS').replaceChildren(hd,bd)}
 function end(){S.over=true;
  const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;let T;
  if(meP)tally(a>b?'w':a<b?'l':'d');render();
  if(meP)T=a>b?'You win!':a<b?`${nm(1-ms)} wins`:'Draw!';else T=a>b?`${nm(ms)} wins!`:a<b?`${nm(1-ms)} wins!`:'Draw!';
  if(vsBot()){const L=ch(S.g.opp).L;say(pick(a>b?L.lose:a<b?L.win:L.tie))}
  (a===b?SFX.draw:meP&&a<b?SFX.lose:SFX.win)();
- $('#endT').textContent=T;banner(T,'done','');$('#endS').textContent=`${a} to ${b} seeds`+(meP&&recOf(recKey())?`\nGames won: ${nm(ms)} ${recOf(recKey()).w}, ${nm(1-ms)} ${recOf(recKey()).l}`:'');$('#end').classList.add('on');msg(`${T} ${a} to ${b}.`)}
+ $('#endT').textContent=T;banner(T,'done','');score(ms,a,b,meP?recOf(recKey()):null);$('#end').classList.add('on');msg('')}
 
 function undo(){if(busy||!S.hist.length||onl())return;gid++;let s;
  if(vsBot()){do{s=S.hist.pop()}while(s.turn!==0&&S.hist.length)}else s=S.hist.pop();
