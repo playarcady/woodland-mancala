@@ -292,6 +292,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
    <div id="o-ok" hidden>
     <div class="orow"><label for="nick">Your name</label><input id="nick" maxlength="24" autocomplete="nickname"></div>
     <div class="orow" id="o-out" style="margin-top:8px"><button class="btn main" id="o-make" type="button">Create room</button><span>or</span><input id="code" placeholder="Room code" maxlength="30" autocomplete="off" aria-label="Room code"><button class="btn" id="o-join" type="button">Join</button></div>
+    <p id="o-stat" role="status" hidden style="margin-top:6px"></p>
     <div id="o-in" hidden style="margin-top:8px"><div class="orow">Room <strong id="o-code"></strong><button class="btn" id="o-copy" type="button">Copy code</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
    </div>
   </div></div>
@@ -664,53 +665,71 @@ function undo(){if(busy||!S.hist.length||onl())return;gid++;let s;
 
 /* ---------- online rooms ---------- */
 let roomApi;
-/* Rooms on an ordinary web page: the room's creator hosts, everyone else connects straight to them.
+/* Rooms on an ordinary web page. Players pass messages through free public MQTT relays, all at once, so one
+   being down doesn't matter. Messages are encrypted with a key made from the room code.
    Same shape as claude.ai's room: join(name) -> {peers, presence, onPeers, leave}. */
-const PEER_PRE='woodland-mancala-',BEAT=4000,GONE=16000;
-const loadPeer=()=>new Promise((ok,no)=>{if(window.Peer)return ok();const t=document.createElement('script');t.src='peerjs.min.js';t.onload=()=>ok();t.onerror=no;document.head.append(t)});
-function peerRoom(name,host){return new Promise((ok,no)=>{
- const id=PEER_PRE+name,links=new Map(),subs=[];
- let peer=null,mine=null,seen=[],up=null,heard=0,done=false,joined=false,tries=0,n=0,retry=0;
- const fire=()=>subs.forEach(f=>f(seen));
- const send=(c,m)=>{try{if(c&&c.open)c.send(m)}catch(e){}};
- const relay=()=>{const all=[...links].filter(([,l])=>l.p);seen=all.map(([,l])=>({id:l.id,presence:l.p}));
-  for(const [c] of links)send(c,{t:'s',list:[...(mine?[{id:'host',presence:mine}]:[]),...all.filter(([o])=>o!==c).map(([,l])=>({id:l.id,presence:l.p}))]});fire()};
- const api={peers:()=>seen,onPeers:f=>{subs.push(f);f(seen)},
-  presence:async p=>{mine=p;if(host)relay();else send(up,{t:'p',p})},
-  leave:async()=>{stop()}};
- const beat=setInterval(()=>{const now=Date.now();
-  if(host){for(const [c,l] of links){if(now-l.at>GONE)drop(c);else send(c,{t:'b'})}}
-  else if(up&&up.open){if(now-heard>GONE)lost();else send(up,{t:'b'})}},BEAT);
- const bye=()=>{if(peer)peer.destroy()};
- function stop(){done=true;clearInterval(beat);clearTimeout(retry);removeEventListener('pagehide',bye);bye()}
- function fail(){if(done)return;stop();no(new Error('room'))}
- function drop(c){if(!links.delete(c))return;try{c.close()}catch(e){}relay()}
- function lost(){if(done||host)return;const c=up;up=null;try{c&&c.close()}catch(e){}if(seen.length){seen=[];fire()}again()}
- function again(){if(done)return;if(!joined&&++tries>3)return fail();clearTimeout(retry);retry=setTimeout(open,joined?2500:1200)}
- function open(){if(done)return;if(peer)peer.destroy();
-  const me=peer=host?new Peer(id):new Peer();const cur=()=>!done&&peer===me;
-  me.on('open',()=>{if(!cur())return;if(host){if(!joined){joined=true;ok(api)}return}
-   const c=up=me.connect(id,{reliable:true,serialization:'json'});
-   const slow=setTimeout(()=>{if(cur()&&up===c&&!c.open)lost()},12000);
-   c.on('open',()=>{clearTimeout(slow);heard=Date.now();if(mine)send(c,{t:'p',p:mine});if(!joined){joined=true;ok(api)}});
-   c.on('data',m=>{if(up!==c||!m||typeof m!=='object')return;heard=Date.now();
-    if(m.t==='s'&&Array.isArray(m.list)){seen=m.list.filter(x=>x&&x.presence&&typeof x.presence==='object').slice(0,12);fire()}});
-   c.on('close',()=>{if(up===c)lost()})});
-  me.on('connection',c=>{if(!cur()||!host||links.size>=8)return c.close();
-   c.on('open',()=>{links.set(c,{id:'g'+(++n),p:null,at:Date.now()});relay()});
-   c.on('data',m=>{const l=links.get(c);if(!l||!m||typeof m!=='object')return;l.at=Date.now();if(m.t==='p'&&m.p&&typeof m.p==='object'){l.p=m.p;relay()}});
-   c.on('close',()=>drop(c))});
-  me.on('disconnected',()=>{setTimeout(()=>{if(cur()&&me.disconnected&&!me.destroyed)me.reconnect()},2000)});
-  me.on('error',e=>{if(!cur())return;
-   if(host){if(!joined||me.destroyed)again()}
-   else if(e.type==='peer-unavailable'||me.destroyed){if(up&&up.open)return;up=null;again()}})}
- addEventListener('pagehide',bye);open()})}
+const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const TE=new TextEncoder(),TD=new TextDecoder(),rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+const mStr=t=>{const b=TE.encode(t);return[b.length>>8,b.length&255,...b]};
+const mPkt=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;l.push(d)}while(n);return new Uint8Array([h,...l,...body])};
+/* one relay connection: reconnects by itself until closed */
+function relay(url,topic,onUp,onMsg){let ws=null,up=false,done=false,t=0,back=1500,buf=new Uint8Array(0),last=0,ask=0;
+ const again=()=>{if(done)return;clearTimeout(t);t=setTimeout(open,back);back=Math.min(back*1.6,15000)};
+ const kill=()=>{const w=ws;ws=null;up=false;if(w){w.onopen=w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}};
+ const take=b=>{const k=b[0]>>4;let i=1,n=0,m=1,c;do{c=b[i++];n+=(c&127)*m;m*=128}while(c&128);const d=b.subarray(i,i+n);
+  if(k===2){if(d[1]===0)ws.send(mPkt(0x82,[0,1,...mStr(topic),0]));else{kill();again()}}
+  else if(k===9){up=true;back=1500;onUp()}
+  else if(k===3)onMsg(d.slice(2+(d[0]<<8|d[1])))};
+ function open(){if(done)return;kill();buf=new Uint8Array(0);last=Date.now();ask=0;let w;try{w=ws=new WebSocket(url,'mqtt')}catch(e){return again()}
+  w.binaryType='arraybuffer';
+  w.onopen=()=>w.send(mPkt(0x10,[...mStr('MQTT'),4,2,0,150,...mStr('wdm'+rid())]));
+  w.onclose=w.onerror=()=>{if(ws===w){kill();again()}};
+  w.onmessage=e=>{last=Date.now();const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+   while(buf.length>1){let i=1,n=0,m=1,c=128;while(c&128){if(i>=buf.length)return;c=buf[i++];n+=(c&127)*m;m*=128;if(i>5){kill();return again()}}
+    if(n>65536){kill();return again()}if(buf.length<i+n)return;const one=buf.slice(0,i+n);buf=buf.slice(i+n);take(one);if(ws!==w)return}}}
+ open();
+ return{get up(){return up},send:b=>{if(up)try{if(ask<=last)ask=Date.now()+1;ws.send(mPkt(0x30,[...mStr(topic),...b]))}catch(e){}},
+  /* we hear our own messages back, so an unanswered one means the socket is dead */
+  check:force=>{if(done||!ws)return;const now=Date.now();if(force||(up?ask>last&&now-ask>15000:now-last>20000)){back=1500;clearTimeout(t);open()}},
+  close:()=>{done=true;clearTimeout(t);kill()}}}
+async function relayRoom(name){
+ const base=await crypto.subtle.importKey('raw',TE.encode(name),'PBKDF2',false,['deriveBits']);
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:TE.encode('woodland-mancala'),iterations:150000},base,384));
+ const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+ const topic='woodland-mancala/'+Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('');
+ const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(JSON.stringify(o))));const r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r};
+ /* the id survives a reload, so you don't meet your own ghost in your seat */
+ let me=null;try{me=sessionStorage.getItem('wm-id');if(!me)sessionStorage.setItem('wm-id',me=rid())}catch(e){me=rid()}
+ const runs=new Set(),all=new Map(),subs=[];let run=rid(),slept=0,mine=null,n=Date.now(),done=false,bye=null,first;
+ const ready=new Promise(r=>first=r);
+ const peers=()=>[...all].filter(([,x])=>x.p).map(([id,x])=>({id,presence:x.p}));
+ const fire=()=>{if(!done)subs.forEach(f=>f(peers()))};
+ const post=async hi=>{const b=await seal({id:me,run,n:++n,hi:hi?1:0,p:mine});if(!done)links.forEach(l=>l.send(b))};
+ const arm=async()=>{bye=await seal({id:me,run,n:Number.MAX_SAFE_INTEGER,bye:1})};
+ const hear=async b=>{if(done||b.length<30||b.length>4096)return;let m;try{m=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))}catch(e){return}
+  if(done||!m||typeof m.id!=='string'||m.id.length>32||!Number.isFinite(m.n)||m.run===run||runs.has(m.run))return;
+  if(m.id===me){if(!m.bye){me=rid();arm();post(1)}return}
+  const x=all.get(m.id);if(x&&x.run===m.run&&m.n<=x.n)return;
+  if(m.bye){if(x&&x.run===m.run){x.p=null;x.n=m.n;fire()}return}
+  if(!x&&all.size>=12)return;
+  const p=m.p&&typeof m.p==='object'?m.p:null,same=x&&JSON.stringify(x.p)===JSON.stringify(p);
+  all.set(m.id,{run:m.run,n:m.n,p,at:Date.now()});if(m.hi)post(0);if(!same)fire()};
+ const links=RELAYS.map(u=>relay(u,topic,()=>{first();post(1)},hear));
+ const beat=setInterval(()=>{links.forEach(l=>l.check());post(0);let gone=false;for(const[id,x]of all)if(Date.now()-x.at>100000){all.delete(id);gone=true}if(gone)fire()},5000);
+ const wake=()=>{if(document.hidden){slept=Date.now();return}const long=slept&&Date.now()-slept>30000;slept=0;links.forEach(l=>l.check(long));post(1)};
+ const hide=()=>{if(bye)links.forEach(l=>l.send(bye))};
+ const show=e=>{if(e.persisted){runs.add(run);run=rid();arm();links.forEach(l=>l.check(true));post(1)}};
+ document.addEventListener('visibilitychange',wake);addEventListener('pagehide',hide);addEventListener('pageshow',show);
+ const leave=async()=>{hide();done=true;clearInterval(beat);document.removeEventListener('visibilitychange',wake);removeEventListener('pagehide',hide);removeEventListener('pageshow',show);setTimeout(()=>links.forEach(l=>l.close()),300)};
+ await arm();
+ if(!await Promise.race([ready.then(()=>true),wait(15000)])){leave();throw new Error('offline')}
+ return{peers,onPeers:f=>{subs.push(f);f(peers())},presence:async p=>{mine=p;await post(0)},leave}}
 const roomP=(async()=>{await wait(0);
- if(!window.claude){try{await loadPeer();return{join:peerRoom}}catch(e){return null}}
+ if(!window.claude)return window.WebSocket&&window.crypto&&crypto.subtle?{join:relayRoom}:null;
  try{return typeof window.claude.use==='function'?await window.claude.use('room'):null}catch(e){return null}})();
 roomP.then(a=>{roomApi=a||null;if(S)sui()});
 const okG=g=>!!g&&typeof g==='object'&&typeof g.id==='string'&&g.id.length<24&&Number.isFinite(g.t)&&Number.isInteger(g.seq)&&g.seq>=0&&(g.mode==='c'||g.mode==='a')&&(g.turn===0||g.turn===1)&&Array.isArray(g.b)&&g.b.length===14&&g.b.every(n=>Number.isInteger(n)&&n>=0)&&g.b.reduce((x,y)=>x+y,0)===48;
-const normCode=s=>String(s||'').toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/^-+/,'').slice(0,30);
+const normCode=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/([a-z])(\d)/g,'$1-$2').replace(/^-+|-+$/g,'').slice(0,30);
 const WORDS=['acorn','fern','moss','thistle','clover','hazel','willow','bluebell','pinecone','dewdrop','bramble','hollow'];
 const others=()=>O.R?O.R.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===1):[];
 function pub(){store('online',O.R?{code:O.code,creator:O.creator,seat:O.seat,g:O.g}:null);
@@ -734,12 +753,12 @@ function sync(){
  if(best.seq===O.g.seq+1&&L&&Number.isInteger(L.p)&&L.s===S.turn&&own(L.p,L.s)&&S.pits[L.p].length){const r=sim(counts(),L.p,S.g.mode);if(r.b.join()===best.b.join()&&r.next===best.turn){O.g=best;pub();run(L.p);return}}
  adopt(best);pub()}
 async function joinRoom(code,creator){
- code=normCode(code);if(!roomApi||O.joining||!code)return;
- O.joining=true;if(S.sel.opp!=='online'){S.sel.opp='online'}
+ code=normCode(code);if(!roomApi||O.joining)return;if(!code){O.err='Type the room code your friend sent you.';sui();return}
+ O.joining=true;O.err='';if(S.sel.opp!=='online'){S.sel.opp='online'}
  if(O.R)await leaveRoom();
  if(!onl()){S.g={...S.sel};newGame()}
  sui();const saved=store('online');
- try{const R=await(window.claude?roomApi.join('wm-'+code):roomApi.join(code,creator));
+ try{const R=await roomApi.join(window.claude?'wm-'+code:code);
   Object.assign(O,{R,code,creator,seat:null,names:{},crit:{},g:null,ready:false,nk:''});
   if(saved&&saved.code===code&&okG(saved.g))adopt(saved.g);
   R.onPeers(()=>sync(),()=>msg('The room connection closed. Reload to rejoin.'));
@@ -749,7 +768,7 @@ async function joinRoom(code,creator){
   const pref=saved&&saved.code===code&&(saved.seat===0||saved.seat===1)?[saved.seat]:[];
   O.seat=[...pref,...(creator?[0,1]:[1,0])].find(s=>!taken.has(s))??null;
   O.ready=true;pub();render();turnMsg();sync()}
- catch(e){O.R=null;msg('Could not open that room. Check the code and try again.')}
+ catch(e){O.R=null;O.err=window.claude?'Could not open that room. Check the code and try again.':'Could not connect from this network. Try another wifi or mobile data.';msg(O.err)}
  O.joining=false;sui()}
 async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null,names:{},crit:{},g:null,ready:false,nk:''});store('online',null);if(R)try{await R.leave()}catch(e){}}
 
@@ -762,10 +781,11 @@ function sui(){if(!S)return;const s=S.sel;
  for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(s[g.dataset.k])===b.dataset.v);
  $('#f0').textContent=s.opp==='friend'?'Player 1':'You';$('#f1').textContent=s.opp==='friend'?'Player 2':s.opp==='online'?'Friend':'Them';
  const o=s.opp==='online';$('#onlineRow').hidden=!o;
- $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='Online play could not load. Check your connection and reload.';$('#o-ok').hidden=!roomApi;
+ $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='This browser can’t play online. Try an up-to-date Chrome, Safari or Firefox.';$('#o-ok').hidden=!roomApi;
  $('#o-out').hidden=!!O.R;$('#o-in').hidden=!O.R;$('#o-code').textContent=O.code;
  $('#o-make').disabled=$('#o-join').disabled=O.joining;
- if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:'Send the code to your friend. They open this page, pick Online and join with it.'+(window.claude?' They need access to the page, so share it with them first.':'')}
+ $('#o-stat').textContent=O.joining?'Connecting…':O.err||'';$('#o-stat').hidden=!!O.R||!$('#o-stat').textContent;
+ if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:!O.creator?'No one else is in this room yet. Check the code with your friend, then wait here.':'Send the code to your friend. They open this page, pick Online and join with it.'+(window.claude?' They need access to the page, so share it with them first.':'')}
  $('#startBtn').disabled=o&&!(O.R&&O.seat!=null);
  savePrefs();render()}
 function showSetup(on){$('#setup').hidden=!on;if(on){sui();$('#setup').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}}
@@ -802,7 +822,7 @@ for(const g of document.querySelectorAll('.seg[data-live]'))g.addEventListener('
  pend=[k,v];$('#confT').textContent=`Restart with ${LBL[k][v]}?`+(onl()?' This restarts the game for both of you.':'');$('#confirm').hidden=false});
 $('#confYes').onclick=()=>{if(pend)applyLive(...pend);pend=null};
 $('#confNo').onclick=()=>{$('#confirm').hidden=true;pend=null};
-$('#o-make').onclick=()=>joinRoom(pick(WORDS)+'-'+(100+Math.floor(Math.random()*900)),true);
+$('#o-make').onclick=()=>{const a=pick(WORDS),b=pick(WORDS.filter(w=>w!==a));joinRoom(a+'-'+b+'-'+(100+Math.floor(Math.random()*900)),true)};
 $('#o-join').onclick=()=>joinRoom($('#code').value,false);
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('#code').value,false)});
 $('#o-leave').onclick=async()=>{await leaveRoom();newGame();sui()};
