@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A storybook mancala game on a wooden board in a meadow, with a thatched cottage and fir trees behind. Play Capture (standard Kalah) or Avalanche rules, with a classic or random start, against woodland bots from easy to expert, a friend on the same screen, or a friend online with a room code. Pick a rabbit, frog or ladybug to play as; seeds click softly as they are sown, and each character makes a tiny sound on its turn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Macondo&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Macondo&family=Alegreya+Sans:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --sky1:light-dark(#a9cad3,#101834);--sky2:light-dark(#efe1c3,#2e3158);--orb:light-dark(#fff3c4,#f3efd9);
@@ -80,14 +80,14 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .card .mw .t,.card .tw .m{opacity:.6}
 .card .mw th.m::before,.card .tw th.t::before{content:"";display:inline-block;width:1.15em;height:.84em;margin-right:.25em;vertical-align:-.04em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
 .card .m{color:light-dark(#8a5a0c,#f0cd84)}.card .t{color:light-dark(#97324a,#f2a9b6)}
-.card .btn{min-height:34px;padding:0 14px;font-size:14px}
+.card .btn{min-height:34px;padding:0 14px;font-size:17px}
 @media(max-width:700px){.card{padding:5px 12px 7px}.card h2{font-size:19px}.card table{margin:0 auto 4px}.card th{font-size:14px}.card td{font-size:21px}.card td small{font-size:12px}}
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
 .rules{display:flex;flex-wrap:wrap;gap:8px}
-.msg{flex:1 1 100%;font-weight:800;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.45);min-height:1.5em}
+.msg{flex:1 1 100%;font-weight:500;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.45);min-height:1.5em}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.btn{min-height:44px;padding:0 14px;border:0;border-radius:8px;font-weight:800;cursor:pointer;background:linear-gradient(#9a6537,#7d4f28);color:#fbead0;text-shadow:0 -1px 0 rgba(40,18,4,.5);box-shadow:inset 0 2px 0 rgba(255,225,180,.3),0 3px 0 #4a2c12;display:inline-flex;align-items:center;gap:6px}
+.btn{min-height:44px;padding:0 14px;border:0;border-radius:8px;font:400 20px/1 Macondo,Georgia,serif;cursor:pointer;background:linear-gradient(#9a6537,#7d4f28);color:#fbead0;text-shadow:0 -1px 0 rgba(40,18,4,.5);box-shadow:inset 0 2px 0 rgba(255,225,180,.3),0 3px 0 #4a2c12;display:inline-flex;align-items:center;gap:6px}
 .btn svg{width:18px;height:18px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.main{background:linear-gradient(#734520,#5a3415)}
@@ -113,20 +113,20 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pic svg{width:100%;max-width:78px;height:auto;transition:transform .15s}
 .pic:hover svg{transform:translateY(-3px)}
 .pic b{font:400 19px/1.15 Macondo,Georgia,serif;display:flex;align-items:center;gap:5px}
-.pic i{font-size:14px;line-height:1.25;opacity:.8}.pic small{font-size:13px;line-height:1.25;opacity:.8}
+.pic i{font-size:15px;line-height:1.25;opacity:.8}.pic small{font-size:13px;line-height:1.25;opacity:.8}
 .pic[aria-pressed=false]{opacity:.6}.pic[aria-pressed=false]:hover{opacity:.9}
 .pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#b4505a 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
 #kinds{padding:4px 0 8px}#kinds .pic svg{max-width:104px}#kinds .pic b{font-size:21px}
 .pic.sm{flex:none;width:50px;min-height:62px;padding:2px 0}.pic.sm svg{width:48px}
 .pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
-.pl label,.fm>span{font-weight:700}
+.pl label,.fm>span{font:400 19px/1.1 Macondo,Georgia,serif}
 .pl .pics{gap:2px}
 .setup input{font:inherit;font-size:16px;min-height:44px;width:100%;min-width:0;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fffdf6,#1b241b);color:var(--pink)}
 .fm{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;text-align:left;margin-top:8px}
 .setup .seg{background:none;box-shadow:none;padding:0;gap:0 6px}
 .setup .seg button{color:inherit;background:none;box-shadow:none;font:400 19px/1.1 Macondo,Georgia,serif;padding:0 10px 0 0;opacity:.55;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere;text-align:left}
 .setup .seg button[aria-pressed=true]{opacity:1}
-.go{margin-top:18px}.go:has([hidden]){display:none}.go .btn{min-width:170px;justify-content:center;font-size:17px;min-height:48px}
+.go{margin-top:18px}.go:has([hidden]){display:none}.go .btn{min-width:170px;justify-content:center;font-size:22px;min-height:48px}
 .link{border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;opacity:.7;cursor:pointer;min-height:40px;padding:0 10px}.link:hover{opacity:1}
 #onlineRow{margin-top:18px}
 #onlineRow .btn{justify-content:center;min-height:46px}
@@ -186,11 +186,11 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100v
 .who.you .nm b{color:#f7d993}.who.them .nm b{color:#f6bcc5}
 .nm small{display:block;white-space:pre-line;font-size:14px;color:#f1e8cf;text-shadow:0 1px 2px rgba(15,25,8,.75),0 0 6px rgba(15,25,8,.4);line-height:1.25;margin-top:2px}
 .nm small:empty{display:none}
-.nm small{font-weight:700}.nm .lv{font-weight:400;font-style:italic;font-size:13.5px;color:#d9d2b4;margin-top:1px}
+.nm small{font-weight:700}.nm .lv{font-weight:500;font-style:italic;font-size:14.5px;color:#d9d2b4;margin-top:1px}
 .who.them{container-type:inline-size;--w:min(100cqw,132px)}
 /* over the character's own head (--hx, --hy), never wider than their column, growing upwards */
 .q{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 5px - var(--w)*var(--hy,.2));width:max-content;max-width:calc(100cqw + 4px);padding:5px 10px 6px;background:#f7eed8;color:#3a2412;
- font-size:14px;font-style:italic;font-weight:600;line-height:1.2;text-align:center;text-wrap:balance;border-radius:14px 16px 15px 13px;box-shadow:0 2px 5px rgba(30,20,5,.25)}
+ font-size:clamp(13px,1.5vw,15px);font-style:italic;font-weight:500;line-height:1.2;text-align:center;text-wrap:balance;border-radius:14px 16px 15px 13px;box-shadow:0 2px 5px rgba(30,20,5,.25)}
 .q::after{content:"";position:absolute;top:calc(100% - 1px);left:calc(50% + var(--w)*(var(--hx,.5) - .5));width:12px;height:8px;margin-left:-6px;background:inherit;clip-path:polygon(0 0,100% 0,45% 100%)}
 .q:empty{display:none}
 /* board */
