@@ -102,6 +102,9 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .note{grid-column:2;font-size:14px;opacity:.8;margin:-2px 0 0}
 .go{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)}
 .setup input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1b241b);color:var(--pink);width:min(100%,200px)}
+/* someone who opened an invite link only needs their name, the code and Join */
+.inv .srow:not(#nameRow):not(#onlineRow),.inv #o-out .orow:first-child,.inv #resetRec{display:none}
+.ol{min-width:6.6em;font-weight:700}
 .orow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #o-code{font:400 28px/1 Macondo,Georgia,serif}
 .setup p{margin:0}
@@ -279,6 +282,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
    <button class="btn" id="undo" type="button">Undo</button>
    <button class="btn tog" id="quick" type="button" aria-pressed="false">Fast</button>
    <button class="btn main" id="new" type="button">New game</button>
+   <button class="btn main" id="goOnline" type="button">Play online</button>
   </div>
   </div>
  </div>
@@ -287,13 +291,16 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  <section class="setup" id="setup" hidden aria-label="New game setup">
   <div class="srow" id="nameRow"><label class="sl" for="nick">Your name</label><div><input id="nick" maxlength="24" autocomplete="nickname"></div></div>
   <div class="srow"><span class="sl">Opponent</span><div class="chips" id="oppChips"></div></div>
-  <div class="srow" id="onlineRow" hidden><span class="sl">Online room</span><div>
+  <div class="srow" id="onlineRow" hidden><span class="sl">Online</span><div>
    <p id="o-wait">Connecting…</p>
    <p id="o-na" hidden>Online play works on the published page, with people you've shared it with.</p>
    <div id="o-ok" hidden>
-    <div class="orow" id="o-out"><button class="btn main" id="o-make" type="button">Create room</button><span>or</span><input id="code" placeholder="Room code" maxlength="30" autocomplete="off" aria-label="Room code"><button class="btn" id="o-join" type="button">Join</button></div>
+    <div id="o-out">
+     <div class="orow"><span class="ol">Start a game</span><button class="btn main" id="o-make" type="button">Create room</button></div>
+     <div class="orow" style="margin-top:8px"><label class="ol" for="code">Got a code?</label><input id="code" placeholder="Room code" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="o-join" type="button">Join</button></div>
+    </div>
     <p id="o-stat" role="status" hidden style="margin-top:6px"></p>
-    <div id="o-in" hidden><div class="orow">Room <strong id="o-code"></strong><button class="btn" id="o-copy" type="button">Copy code</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
+    <div id="o-in" hidden><div class="orow">Room <strong id="o-code"></strong><button class="btn main" id="o-copy" type="button">Copy invite link</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
    </div>
   </div></div>
   <div class="srow"><span class="sl">First move</span><div class="seg" data-k="first"><button type="button" data-v="0" id="f0">You</button><button type="button" data-v="1" id="f1">Them</button></div></div>
@@ -584,7 +591,9 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
  if(el.dataset.av!==a){el.querySelector('.av').innerHTML=svg(a);el.dataset.av=a}
  const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;b.style.fontSize=lw>9&&innerWidth>700?`clamp(12px,${(20/lw).toFixed(2)}vw,${(225/lw).toFixed(1)}px)`:'';
- el.querySelector('small').textContent=vsBot()&&p===1?ch(S.g.opp).level+(recTxt(recOf(S.g.opp))?'\n'+recTxt(recOf(S.g.opp)):''):onl()&&p!==O.seat&&O.seat!=null&&O.names[p]!=null&&recTxt(recOf(recKey()))?recTxt(recOf(recKey())):onl()&&p!==O.seat&&O.R&&O.names[p]==null&&O.seat!=null?'Waiting to join room '+O.code:onl()&&!O.R&&p!==mine()?'Not connected':'';
+ const lv=vsBot()&&p===1?ch(S.g.opp).level:onl()&&p!==O.seat&&O.R&&O.names[p]==null&&O.seat!=null?'Waiting to join room '+O.code:onl()&&!O.R&&p!==mine()?'Not connected':'';
+ const w=vsBot()||onl()&&O.R&&O.seat!=null&&O.names[1-O.seat]!=null?recOf(recKey()):null,wn=w&&w.w+w.l+w.d?(p===mine()?w.w:w.l):null;
+ el.querySelector('small').textContent=[lv,wn==null?'':wn+(wn===1?' win':' wins')].filter(Boolean).join('\n');
  el.classList.toggle('on',live&&!S.over&&S.turn===p)}
 function render(fx={}){
  const c=counts(),t=S.turn,live=!onl()||!!O.g,canPlay=!busy&&!S.over&&live&&human(t);
@@ -609,7 +618,7 @@ function banner(tt,tc,a){const tb=$('#turnb');$('#hang').hidden=!tt;const k=tt+'
 const msg=t=>{$('#msg').textContent=t||''};
 const say=t=>{$('#quip').textContent=t||''};
 function turnMsg(){if(S.over)return;
- if(onl()){msg(!O.R?'Press New game to create or join a room.':!O.g?(O.seat==null?'Watching this room.':'Waiting for your friend to join…'):'');return}
+ if(onl()){msg(!O.R?'Click Play online to start or join a game.':!O.g?(O.seat==null?'Watching this room.':'Waiting for your friend to join…'):'');return}
  msg('')}
 
 /* ---------- game flow ---------- */
@@ -617,7 +626,7 @@ function turnMsg(){if(S.over)return;
 let REC=store('record');if(!REC||typeof REC!=='object')REC={};if(!Array.isArray(REC._seen))REC._seen=[];
 const recKey=()=>vsBot()?S.g.opp:onl()&&O.seat!=null?'online:'+String(O.names[1-O.seat]||'friend').toLowerCase():null;
 const recOf=k=>k&&REC[k]&&typeof REC[k]==='object'?REC[k]:null;
-const recTxt=r=>{if(!r)return'';return r.w+r.l+r.d?`${r.w}W ${r.l}L`+(r.d?` ${r.d}D`:''):''};
+const recTxt=r=>{if(!r)return'';return r.w+r.l+r.d?`won ${r.w}, lost ${r.l}`:''};
 function tally(res){const k=recKey(),gk=onl()?O.g&&O.g.id:S.key;if(!k||!gk||REC._seen.includes(gk))return;
  const r=REC[k]=recOf(k)||{w:0,l:0,d:0};r[res]++;REC._seen=[...REC._seen,gk].slice(-60);store('record',REC)}
 function newGame(){gid++;busy=false;S.key=Math.random().toString(36).slice(2,10);
@@ -658,7 +667,7 @@ function end(){S.over=true;
  if(meP)T=a>b?'You win!':a<b?`${nm(1-ms)} wins`:'Draw!';else T=a>b?`${nm(ms)} wins!`:a<b?`${nm(1-ms)} wins!`:'Draw!';
  if(vsBot()){const L=ch(S.g.opp).L;say(pick(a>b?L.lose:a<b?L.win:L.tie))}
  (a===b?SFX.draw:meP&&a<b?SFX.lose:SFX.win)();
- $('#endT').textContent=T;banner(T,'done','');$('#endS').textContent=`${a} to ${b}`+(meP&&recOf(recKey())?`\nRecord ${recTxt(recOf(recKey()))}`:'');$('#end').classList.add('on');msg(`${T} ${a} to ${b}.`)}
+ $('#endT').textContent=T;banner(T,'done','');$('#endS').textContent=`${a} to ${b} seeds`+(meP&&recOf(recKey())?`\nGames won: ${nm(ms)} ${recOf(recKey()).w}, ${nm(1-ms)} ${recOf(recKey()).l}`:'');$('#end').classList.add('on');msg(`${T} ${a} to ${b}.`)}
 
 function undo(){if(busy||!S.hist.length||onl())return;gid++;let s;
  if(vsBot()){do{s=S.hist.pop()}while(s.turn!==0&&S.hist.length)}else s=S.hist.pop();
@@ -755,7 +764,7 @@ function sync(){
  adopt(best);pub()}
 async function joinRoom(code,creator){
  code=normCode(code);if(!roomApi||O.joining)return;if(!code){O.err='Type the room code your friend sent you.';sui();return}
- O.joining=true;O.err='';if(S.sel.opp!=='online'){S.sel.opp='online'}
+ O.joining=true;O.inv=false;O.err='';$('#code').value='';if(S.sel.opp!=='online'){S.sel.opp='online'}
  if(O.R)await leaveRoom();
  if(!onl()){S.g={...S.sel};newGame()}
  sui();const saved=store('online');
@@ -769,7 +778,7 @@ async function joinRoom(code,creator){
   const pref=saved&&saved.code===code&&(saved.seat===0||saved.seat===1)?[saved.seat]:[];
   O.seat=[...pref,...(creator?[0,1]:[1,0])].find(s=>!taken.has(s))??null;
   O.ready=true;pub();render();turnMsg();sync()}
- catch(e){O.R=null;O.err=window.claude?'Could not open that room. Check the code and try again.':'Could not connect from this network. Try another wifi or mobile data.';msg(O.err)}
+ catch(e){O.R=null;$('#code').value=code;O.err=window.claude?'Could not open that room. Check the code and try again.':'Could not connect from this network. Try another wifi or mobile data.';msg(O.err)}
  O.joining=false;sui()}
 async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null,names:{},crit:{},g:null,ready:false,nk:''});store('online',null);if(R)try{await R.leave()}catch(e){}}
 
@@ -781,15 +790,16 @@ function sui(){if(!S)return;const s=S.sel;
  $('#meChips').innerHTML=CRIT.map(id=>chip(id,id,CN[id],'',s.me===id)).join('');
  for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(s[g.dataset.k])===b.dataset.v);
  $('#f0').textContent=s.opp==='friend'?'Player 1':'You';$('#f1').textContent=s.opp==='friend'?'Player 2':s.opp==='online'?'Friend':'Them';
- const o=s.opp==='online';$('#onlineRow').hidden=!o;$('#nameRow').hidden=s.opp==='friend';
+ const o=s.opp==='online';$('#onlineRow').hidden=!o;$('#nameRow').hidden=s.opp==='friend';$('#setup').classList.toggle('inv',!!O.inv);
  $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='This browser can’t play online. Try an up-to-date Chrome, Safari or Firefox.';$('#o-ok').hidden=!roomApi;
  $('#o-out').hidden=!!O.R;$('#o-in').hidden=!O.R;$('#o-code').textContent=O.code;
  $('#o-make').disabled=$('#o-join').disabled=O.joining;
  $('#o-stat').textContent=O.joining?'Connecting…':O.err||'';$('#o-stat').hidden=!!O.R||!$('#o-stat').textContent;
- if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:!O.creator?'No one else is in this room yet. Check the code with your friend, then wait here.':'Send the code to your friend. They open this page, pick Online and join with it.'+(window.claude?' They need access to the page, so share it with them first.':'')}
- $('#startBtn').disabled=o&&!(O.R&&O.seat!=null);
+ if(O.R){const other=O.seat==null?null:1-O.seat;$('#o-who').textContent=O.joining?'Joining…':O.seat==null?'Two players are already here, so you are watching.':O.names[other]!=null?`${O.names[other]} is here.`:!O.creator?'No one else is in this room yet. Check the code with your friend, then wait here.':(window.claude?'Send the code to your friend. They open this page, pick Online and join with it. They need access to the page, so share it with them first.':'Send your friend the link, or tell them the code. The game starts when they join.')}
+ $('#startBtn').hidden=o&&!(O.R&&O.seat!=null&&O.names[1-O.seat]!=null);
+ $('#o-copy').textContent=window.claude?'Copy code':'Copy invite link';
  savePrefs();render()}
-function showSetup(on){$('#setup').hidden=!on;if(on){sui();$('#setup').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}}
+function showSetup(on){if(!on)O.inv=false;$('#setup').hidden=!on;if(on){sui();const o=S.sel.opp==='online';$('#setup').scrollIntoView({behavior:reduce?'auto':'smooth',block:o?'end':'nearest'})}}
 
 /* ---------- events ---------- */
 board.addEventListener('click',e=>{const b=e.target.closest('.pit');if(!b||!b.classList.contains('can'))return;const i=view(+b.dataset.i);onl()?moveOnline(i):run(i)});
@@ -827,19 +837,23 @@ $('#o-make').onclick=()=>{const a=pick(WORDS),b=pick(WORDS.filter(w=>w!==a));joi
 $('#o-join').onclick=()=>joinRoom($('#code').value,false);
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('#code').value,false)});
 $('#o-leave').onclick=async()=>{await leaveRoom();newGame();sui()};
-$('#o-copy').onclick=()=>{const b=$('#o-copy');navigator.clipboard?.writeText(O.code).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy code',1500)},()=>{})};
+$('#o-copy').onclick=()=>{const b=$('#o-copy'),t=b.textContent;if(t==='Copied')return;const v=window.claude?O.code:location.origin+location.pathname+'?room='+O.code;
+ const say2=x=>{b.textContent=x;setTimeout(()=>b.textContent=t,1800)};navigator.clipboard?navigator.clipboard.writeText(v).then(()=>say2('Copied'),()=>prompt('Copy this:',v)):prompt('Copy this:',v)};
+$('#goOnline').onclick=()=>{O.inv=false;S.sel.opp='online';showSetup(true)};
+$('#nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&S.sel.opp==='online'&&!O.R&&$('#code').value)joinRoom($('#code').value,false)});
 $('#nick').addEventListener('input',()=>render());
 $('#nick').addEventListener('change',()=>{savePrefs();pub()});
 
 /* ---------- boot ---------- */
 window.claude?.hot?.snapshot?.(()=>S&&!onl()&&busy&&S.hist.length&&!S.over?{...S,pits:S.hist.at(-1).pits,turn:S.hist.at(-1).turn,hist:S.hist.slice(0,-1)}:S);
 function start(d){
- S=fresh();
+ let inv='',link=false;if(!window.claude){inv=normCode(new URLSearchParams(location.search).get('room'));link=!!inv;if(inv){history.replaceState(null,'',location.pathname);if(store('online')?.code===inv)inv='';else store('online',null)}}
+ S=fresh();if(link)S.sel.opp='online';
  if(d&&d.pits&&d.g&&d.sel&&d.g.opp!=='online'){S={...S,...d};render();if(S.over)end();else{turnMsg();if(vsBot()&&S.turn===1)bot()}}
  else newGame();
  $('#quick').setAttribute('aria-pressed',S.quick);soundUI();
  if(vsBot()&&!d?.pits)say(pick(ch(S.g.opp).L.hi));
- if(onl())roomP.then(a=>{const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else showSetup(true)})}
+ if(onl())roomP.then(a=>{const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else{if(inv){$('#code').value=inv;O.inv=true}showSetup(true);if(inv){msg('Your friend invited you! Type your name, then click Join.');$($('#nick').value?'#o-join':'#nick').focus({preventScroll:true});$('#setup').scrollIntoView({block:'end'})}}})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 /* ---------- keep up to date: browsers hold on to a saved copy, so ask the site and reload if ours is older ---------- */
 if(!window.claude&&/^https?:$/.test(location.protocol)){
