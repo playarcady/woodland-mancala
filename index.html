@@ -839,6 +839,15 @@ function start(d){
  if(vsBot()&&!d?.pits)say(pick(ch(S.g.opp).L.hi));
  if(onl())roomP.then(a=>{const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else showSetup(true)})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* ---------- keep up to date: browsers hold on to a saved copy, so ask the site and reload if ours is older ---------- */
+if(!window.claude&&/^https?:$/.test(location.protocol)){
+ const canReload=()=>S&&!busy&&!O.joining&&!$('#code').value&&(onl()||S.over||!S.hist.length);
+ const checkNew=async()=>{try{
+  const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified');
+  if(!lm||!(Date.parse(lm)>Date.parse(document.lastModified)+1000)||!canReload())return;
+  if(sessionStorage.getItem('wm-ver')===lm)return; /* once per version, never a loop */
+  sessionStorage.setItem('wm-ver',lm);location.reload()}catch(e){}};
+ checkNew();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});setInterval(checkNew,300000)}
 window.__mancala={sim,sow,choose,legal,O,get S(){return S}};
 }
 </script>
