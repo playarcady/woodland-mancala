@@ -536,7 +536,8 @@ const pitsFrom=b=>{let id=0;return b.map((n,i)=>[...Array(n)].map(()=>({id:id,c:
 
 /* ---------- sound ---------- */
 let AC=null,noise=null;
-function ac(){if(!S||!S.sound)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});return AC.state==='running'?AC:null}catch(e){return null}}
+let ACr=null; /* the pending switch-on, if any */
+function ac(){if(!S||!S.sound)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'&&AC.state!=='closed')ACr=AC.resume().catch(()=>{});return AC.state==='running'?AC:null}catch(e){return null}}
 function tone(f,dur,vol,type,when=0,to){const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}
 function tick(when,vol,freq){const a=ac();if(!a)return;if(!noise){noise=a.createBuffer(1,Math.floor(a.sampleRate*.04),a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4}
@@ -549,7 +550,8 @@ const SFX={
  win:()=>{[392,494,587,784].forEach((f,k)=>tone(f,.24,.065,'triangle',k*.1));[392,494,587].forEach(f=>tone(f,1.2,.04,'triangle',.44));[1175,988,1175].forEach((f,k)=>tone(f,.14,.014,'sine',.56+k*.11))},
  lose:()=>{tone(784,.28,.045,'triangle');tone(659,.3,.045,'triangle',.2);tone(523,.6,.04,'sine',.42)},
  draw:()=>{tone(587,.35,.05,'triangle');tone(587,.5,.05,'triangle',.3)}};
-document.addEventListener('pointerdown',()=>ac(),true);
+/* phones only allow sound from the end of a tap, computers from its start or a key press */
+for(const e of['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(e,()=>{if(!AC||AC.state!=='running')ac()},true);
 function vo(f,to,dur,vol,type,when=0,atk=.02){const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}
 let pbuf=null;
@@ -574,7 +576,11 @@ const VOICE={
  frog:()=>{vo(340,290,.08,.06,'triangle',0,.005);vo(310,250,.14,.06,'triangle',.11,.005)},
  ladybug:()=>{for(let k=0;k<5;k++)puff(k*.036,.03,.05,1500+k*260);tone(1319,.12,.028,'sine',.2);tone(1760,.2,.026,'sine',.28)},
  acorn:()=>{tick(0,.2,700);tick(.12,.2,760);vo(520,470,.06,.04,'triangle',0,.003)}};
-const voice=id=>{const f=VOICE[id];if(f)try{f()}catch(e){}};
+const voice=id=>{const f=VOICE[id],go=()=>{try{f()}catch(e){}};if(!f)return;if(ac())return go();
+ /* sound is still switching on: play it as soon as that finishes, unless it is late */
+ const t=Date.now();if(ACr)ACr.then(()=>{if(AC&&AC.state==='running'&&Date.now()-t<900)go()})};
+/* when the other player goes first, no turn has passed to them yet, so announce them here */
+const opening=()=>{if(!S.over&&S.turn!==mine()&&(S.g.opp==='friend'||onl()&&O.seat!=null))voice(av(S.turn))};
 
 /* ---------- state ---------- */
 let S=null,busy=false,gid=0;
@@ -668,7 +674,7 @@ function newGame(){gid++;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.op
  if(S.sel.opp!=='online'&&O.R)leaveRoom();
  S.g={...S.sel};S.hist=[];S.over=false;$('#end').classList.remove('on');$('#confirm').hidden=true;
  if(onl()){if(O.R&&O.seat!=null)return newOnline();O.g=null;S.pits=pitsFrom(startCounts('classic'));S.turn=0;say('');render();turnMsg();return}
- S.pits=pitsFrom(startCounts(S.g.seeds));S.turn=S.g.first;say(vsBot()?pick(ch(S.g.opp).L.hi):'');render();turnMsg();if(vsBot()&&S.turn===1)bot()}
+ S.pits=pitsFrom(startCounts(S.g.seeds));S.turn=S.g.first;say(vsBot()?pick(ch(S.g.opp).L.hi):'');render();turnMsg();if(vsBot()&&S.turn===1)bot();else opening()}
 
 async function run(p){
  const my=gid,who=S.turn;busy=true;if(!onl())S.hist.push({pits:clone(S.pits),turn:S.turn});
@@ -784,7 +790,7 @@ const WORDS=['acorn','fern','moss','thistle','clover','hazel','willow','bluebell
 const others=()=>O.R?O.R.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===1):[];
 function pub(){store('online',O.R?{code:O.code,creator:O.creator,seat:O.seat,g:O.g,at:O.at}:null);
  if(O.R&&O.ready)O.R.presence({v:1,name:$('#nick').value.trim().slice(0,24),crit:S.sel.me,seat:O.seat,g:O.g}).catch(()=>{})}
-function adopt(g){gid++;busy=false;O.g=g;S.g.mode=g.mode;S.g.seeds=g.seeds==='random'?'random':'classic';$('#confirm').hidden=true;S.pits=pitsFrom(g.b);S.turn=g.turn;S.over=false;S.hist=[];$('#end').classList.remove('on');render();if(g.over)end();else turnMsg()}
+function adopt(g){gid++;busy=false;O.g=g;S.g.mode=g.mode;S.g.seeds=g.seeds==='random'?'random':'classic';$('#confirm').hidden=true;S.pits=pitsFrom(g.b);S.turn=g.turn;S.over=false;S.hist=[];$('#end').classList.remove('on');render();if(g.over)end();else{turnMsg();if(g.seq===0&&O.seat!=null&&O.vk!==g.id){O.vk=g.id;opening()}}}
 function newOnline(){S.g={...S.sel,opp:'online'};const b=startCounts(S.g.seeds);
  adopt({id:Math.random().toString(36).slice(2,10),t:Date.now(),seq:0,mode:S.g.mode,seeds:S.g.seeds,b,turn:S.g.first===0?O.seat:1-O.seat,over:false,last:null});pub();showSetup(false)}
 function moveOnline(p){if(!O.g||busy)return;const r=sim(counts(),p,S.g.mode);O.g={...O.g,seq:O.g.seq+1,b:r.b,turn:r.next,over:r.over,last:{p,s:O.seat}};pub();run(p)}
