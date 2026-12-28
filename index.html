@@ -143,7 +143,7 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100v
 .who .av svg{display:block;width:100%;height:auto;overflow:visible}
 .who.on .av{animation:bob 1.5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.nm b{display:block;font:400 clamp(19px,2.2vw,25px)/1.1 Macondo,Georgia,serif;color:#fbf3dc;text-shadow:0 1px 2px rgba(15,25,8,.75),0 0 8px rgba(15,25,8,.45);}
+.nm b{display:block;font:400 clamp(19px,2.2vw,25px)/1.1 Macondo,Georgia,serif;color:#fbf3dc;text-shadow:0 1px 2px rgba(15,25,8,.75),0 0 8px rgba(15,25,8,.45);overflow-wrap:anywhere}
 .who.you .nm b{color:#f7d993}.who.them .nm b{color:#f6bcc5}
 .nm small{display:block;white-space:pre-line;font-size:14px;color:#f1e8cf;text-shadow:0 1px 2px rgba(15,25,8,.75),0 0 6px rgba(15,25,8,.4);line-height:1.25;margin-top:2px}
 .nm small:empty{display:none}
@@ -285,15 +285,15 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  <div class="confirm" id="confirm" hidden><span id="confT"></span><button class="btn main" id="confYes" type="button">Restart</button><button class="btn" id="confNo" type="button">Keep playing</button></div>
 
  <section class="setup" id="setup" hidden aria-label="New game setup">
+  <div class="srow" id="nameRow"><label class="sl" for="nick">Your name</label><div><input id="nick" maxlength="24" autocomplete="nickname"></div></div>
   <div class="srow"><span class="sl">Opponent</span><div class="chips" id="oppChips"></div></div>
   <div class="srow" id="onlineRow" hidden><span class="sl">Online room</span><div>
    <p id="o-wait">Connecting…</p>
    <p id="o-na" hidden>Online play works on the published page, with people you've shared it with.</p>
    <div id="o-ok" hidden>
-    <div class="orow"><label for="nick">Your name</label><input id="nick" maxlength="24" autocomplete="nickname"></div>
-    <div class="orow" id="o-out" style="margin-top:8px"><button class="btn main" id="o-make" type="button">Create room</button><span>or</span><input id="code" placeholder="Room code" maxlength="30" autocomplete="off" aria-label="Room code"><button class="btn" id="o-join" type="button">Join</button></div>
+    <div class="orow" id="o-out"><button class="btn main" id="o-make" type="button">Create room</button><span>or</span><input id="code" placeholder="Room code" maxlength="30" autocomplete="off" aria-label="Room code"><button class="btn" id="o-join" type="button">Join</button></div>
     <p id="o-stat" role="status" hidden style="margin-top:6px"></p>
-    <div id="o-in" hidden style="margin-top:8px"><div class="orow">Room <strong id="o-code"></strong><button class="btn" id="o-copy" type="button">Copy code</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
+    <div id="o-in" hidden><div class="orow">Room <strong id="o-code"></strong><button class="btn" id="o-copy" type="button">Copy code</button><button class="btn" id="o-leave" type="button">Leave</button></div><p id="o-who" style="margin-top:6px"></p></div>
    </div>
   </div></div>
   <div class="srow"><span class="sl">First move</span><div class="seg" data-k="first"><button type="button" data-v="0" id="f0">You</button><button type="button" data-v="1" id="f1">Them</button></div></div>
@@ -552,7 +552,8 @@ const human=t=>onl()?t===O.seat:(!vsBot()||t===0);
 const counts=()=>S.pits.map(a=>a.length);
 const clone=P=>P.map(a=>a.map(s=>({...s})));
 const view=d=>onl()&&O.seat===1?(d+7)%14:d;
-const nm=p=>onl()?(p===O.seat?'You':O.names[p]||(O.seat==null?'Player '+(p+1):'Friend')):vsBot()?(p?ch(S.g.opp).name:'You'):'Player '+(p+1);
+const myName=()=>$('#nick').value.trim().slice(0,24)||'You';
+const nm=p=>onl()?(p===O.seat?myName():O.names[p]||(O.seat==null?'Player '+(p+1):'Friend')):vsBot()?(p?ch(S.g.opp).name:myName()):'Player '+(p+1);
 const av=p=>onl()?(p===O.seat?S.g.me:CRIT.includes(O.crit[p])?O.crit[p]:'robin'):vsBot()?(p?ch(S.g.opp).art:S.g.me):(p?'acorn':S.g.me);
 const savePrefs=()=>store('prefs',{...S.sel,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24)});
 
@@ -582,7 +583,7 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
 
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
  if(el.dataset.av!==a){el.querySelector('.av').innerHTML=svg(a);el.dataset.av=a}
- el.querySelector('b').textContent=nm(p);
+ const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;b.style.fontSize=lw>9&&innerWidth>700?`clamp(12px,${(20/lw).toFixed(2)}vw,${(225/lw).toFixed(1)}px)`:'';
  el.querySelector('small').textContent=vsBot()&&p===1?ch(S.g.opp).level+(recTxt(recOf(S.g.opp))?'\n'+recTxt(recOf(S.g.opp)):''):onl()&&p!==O.seat&&O.seat!=null&&O.names[p]!=null&&recTxt(recOf(recKey()))?recTxt(recOf(recKey())):onl()&&p!==O.seat&&O.R&&O.names[p]==null&&O.seat!=null?'Waiting to join room '+O.code:onl()&&!O.R&&p!==mine()?'Not connected':'';
  el.classList.toggle('on',live&&!S.over&&S.turn===p)}
 function render(fx={}){
@@ -780,7 +781,7 @@ function sui(){if(!S)return;const s=S.sel;
  $('#meChips').innerHTML=CRIT.map(id=>chip(id,id,CN[id],'',s.me===id)).join('');
  for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.setAttribute('aria-pressed',String(s[g.dataset.k])===b.dataset.v);
  $('#f0').textContent=s.opp==='friend'?'Player 1':'You';$('#f1').textContent=s.opp==='friend'?'Player 2':s.opp==='online'?'Friend':'Them';
- const o=s.opp==='online';$('#onlineRow').hidden=!o;
+ const o=s.opp==='online';$('#onlineRow').hidden=!o;$('#nameRow').hidden=s.opp==='friend';
  $('#o-wait').hidden=roomApi!==undefined;$('#o-na').hidden=roomApi!==null;if(!window.claude)$('#o-na').textContent='This browser can’t play online. Try an up-to-date Chrome, Safari or Firefox.';$('#o-ok').hidden=!roomApi;
  $('#o-out').hidden=!!O.R;$('#o-in').hidden=!O.R;$('#o-code').textContent=O.code;
  $('#o-make').disabled=$('#o-join').disabled=O.joining;
@@ -827,6 +828,7 @@ $('#o-join').onclick=()=>joinRoom($('#code').value,false);
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('#code').value,false)});
 $('#o-leave').onclick=async()=>{await leaveRoom();newGame();sui()};
 $('#o-copy').onclick=()=>{const b=$('#o-copy');navigator.clipboard?.writeText(O.code).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy code',1500)},()=>{})};
+$('#nick').addEventListener('input',()=>render());
 $('#nick').addEventListener('change',()=>{savePrefs();pub()});
 
 /* ---------- boot ---------- */
