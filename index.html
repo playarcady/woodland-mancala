@@ -557,25 +557,20 @@ function vo(f,to,dur,vol,type,when=0,atk=.02){const a=ac();if(!a)return;const t=
 let pbuf=null;
 function puff(when,dur,vol,freq){const a=ac();if(!a)return;if(!pbuf){pbuf=a.createBuffer(1,Math.floor(a.sampleRate*.3),a.sampleRate);const d=pbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=pbuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.02)}
-/* an owl's hoot is nearly one steady pitch, like blowing across a bottle: a soft start, breath around the note, and a small dip as it fades */
-let hbuf=null;
-function hoot(when,f,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+when,out=a.createGain(),atk=Math.min(.07,dur*.35),rel=Math.min(.16,dur*.45);
- out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol,t+atk);out.gain.setValueAtTime(vol,t+dur-rel);out.gain.linearRampToValueAtTime(0,t+dur);out.connect(a.destination);
- for(const[m,v]of[[1,1],[2,.14],[3,.035]]){const o=a.createOscillator(),g=a.createGain();g.gain.value=v;o.frequency.setValueAtTime(f*m*.9,t);o.frequency.linearRampToValueAtTime(f*m,t+atk);o.frequency.setValueAtTime(f*m,t+dur-rel);o.frequency.linearRampToValueAtTime(f*m*.94,t+dur);
-  if(dur>.3){const l=a.createOscillator(),d=a.createGain();l.frequency.value=6;d.gain.setValueAtTime(0,t);d.gain.linearRampToValueAtTime(f*m*.012,t+dur*.6);l.connect(d).connect(o.frequency);l.start(t);l.stop(t+dur)}
-  o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02)}
- if(!hbuf){hbuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=hbuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
- const n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=hbuf;b.type='bandpass';b.frequency.value=f*1.15;b.Q.value=3;g.gain.value=.9;n.connect(b).connect(g).connect(out);n.start(t);n.stop(t+dur+.02)}
+/* a toy whistle: steady pitch, soft start and end */
+function toot(f,when,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+when,g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.018);g.gain.setValueAtTime(vol,t+dur*.5);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(a.destination);
+ for(const[m,v]of[[1,1],[2,.22],[3,.06]]){const o=a.createOscillator(),k=a.createGain();k.gain.value=v;o.frequency.value=f*m;o.connect(k).connect(g);o.start(t);o.stop(t+dur+.02)}}
+/* played every turn, so each one is tiny: about a third of a second at most, and quiet */
 const VOICE={
- owl:()=>{}, /* quiet for now: a new hoot is being chosen */
- pip:()=>{vo(260,640,.12,.07,'sine',0,.01);vo(560,780,.08,.045,'sine',.14,.005)},
- tansy:()=>{for(let k=0;k<4;k++)tick(k*.05,.08,3200+k*300);vo(1700,2150,.06,.03,'sine',.23,.005)},
- bramble:()=>{puff(0,.09,.09,900);puff(.13,.09,.09,1050);vo(950,1250,.07,.03,'sine',.29,.005)},
- robin:()=>{vo(2600,3900,.07,.04,'sine',0,.005);vo(2800,4200,.08,.04,'sine',.11,.005);vo(3600,2900,.09,.035,'sine',.23,.005)},
- rabbit:()=>{vo(150,90,.09,.12,'sine',0,.003);vo(1500,1900,.05,.025,'sine',.13,.005);vo(1500,1900,.05,.025,'sine',.21,.005)},
- frog:()=>{vo(340,290,.08,.06,'triangle',0,.005);vo(310,250,.14,.06,'triangle',.11,.005)},
- ladybug:()=>{for(let k=0;k<5;k++)puff(k*.036,.03,.05,1500+k*260);tone(1319,.12,.028,'sine',.2);tone(1760,.2,.026,'sine',.28)},
- acorn:()=>{tick(0,.2,700);tick(.12,.2,760);vo(520,470,.06,.04,'triangle',0,.003)}};
+ owl:()=>{toot(784,0,.1,.04);toot(988,.14,.17,.04)},
+ pip:()=>{vo(440,680,.1,.06,'sine',0,.012);vo(660,820,.09,.045,'sine',.11,.008)},
+ tansy:()=>{for(let k=0;k<3;k++)tick(k*.045,.07,3000+k*300);toot(1319,.14,.07,.04)},
+ bramble:()=>{puff(0,.06,.08,1000);puff(.08,.06,.08,1200);toot(880,.17,.08,.045)},
+ robin:()=>{vo(2000,2500,.06,.035,'sine',0,.008);vo(2200,2700,.08,.035,'sine',.1,.008)},
+ rabbit:()=>{vo(170,110,.07,.09,'sine',0,.005);toot(1175,.09,.06,.04);toot(1397,.17,.08,.04)},
+ frog:()=>{vo(330,392,.07,.055,'triangle',0,.008);vo(392,494,.1,.055,'triangle',.1,.008)},
+ ladybug:()=>{for(let k=0;k<3;k++)puff(k*.032,.03,.06,1500+k*300);toot(1319,.11,.06,.04);toot(1568,.18,.08,.04)},
+ acorn:()=>{tick(0,.09,800);vo(659,650,.1,.055,'triangle',0,.004);tick(.09,.08,900);vo(784,775,.13,.05,'triangle',.09,.004)}};
 const voice=id=>{const f=VOICE[id],go=()=>{try{f()}catch(e){}};if(!f)return;if(ac())return go();
  /* sound is still switching on: play it as soon as that finishes, unless it is late */
  const t=Date.now();if(ACr)ACr.then(()=>{if(AC&&AC.state==='running'&&Date.now()-t<900)go()})};
