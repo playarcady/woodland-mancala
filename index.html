@@ -48,9 +48,9 @@ font:400 clamp(22px,2.6vw,30px)/1 Macondo,Georgia,serif;text-shadow:0 1px 0 ligh
 .ib svg{width:20px;height:20px}
 .ib[aria-pressed=false]{color:#c9ab84}
 .ib:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.pop{position:absolute;top:calc(100% + 8px);right:16px;width:min(380px,calc(100vw - 32px));background:var(--paper);color:var(--pink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pop{position:absolute;top:calc(100% + 8px);right:16px;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .pop h2{font:400 24px/1.1 Macondo,Georgia,serif;margin:0 0 8px}
-.pop ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:15px;line-height:1.4}
+.pop p{margin:0 0 7px;font-size:16px;line-height:1.35}.pop h3{font:400 19px/1.1 Macondo,Georgia,serif;margin:9px 0 1px}.pop p:last-child{margin:0}.demo{display:block;width:100%;max-width:270px;margin:0 auto 9px}
 .fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff27a;box-shadow:0 0 8px 3px rgba(255,236,110,.6);opacity:var(--flies);animation:float 11s ease-in-out infinite;pointer-events:none}
 @keyframes float{0%,100%{transform:translate(0,0)}33%{transform:translate(14px,-20px)}66%{transform:translate(-12px,-8px)}}
 .smoke{animation:rise 6s linear infinite;transform-box:fill-box;transform-origin:center}
@@ -140,7 +140,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 @media(max-width:560px){.acts,.rules{flex:1 1 100%}.ib .lb{display:none}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px}.q{display:none}}
 /* storybook text controls */
 .corner .ib{background:none;box-shadow:none;color:light-dark(#3a2412,#f1e4c4);filter:drop-shadow(0 1px 0 light-dark(rgba(255,250,230,.6),rgba(0,0,0,.5)))}
-.corner .ib[aria-pressed=false]{opacity:.5}
+.corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}#quick[aria-pressed=true] path{fill:currentColor}
 .corner .ib svg{width:24px;height:24px}
 .bar{justify-content:center;text-align:center;gap:6px}
 .bar .msg{flex-basis:100%}
@@ -286,19 +286,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  <h1>Woodland Mancala</h1>
  <div class="corner">
   <button class="ib" id="howBtn" type="button" aria-label="How to play" title="How to play" aria-expanded="false" aria-controls="howPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
-  <button class="ib" id="quick" type="button" aria-pressed="false" aria-label="Fast moves" title="Fast moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+  <button class="ib" id="quick" type="button" aria-pressed="false" aria-label="Fast moves" title="Fast moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5v11l8.5-5.5zM12.5 6.5v11l8.5-5.5z"/></svg></button>
   <button class="ib" id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
  </div>
  <div class="pop" id="howPop" hidden>
   <h2>How to play</h2>
-  <ul>
-   <li>Choose a pit on the bottom row. Its seeds drop one by one, to the right and around.</li>
-   <li>Your store is on the right. Last seed there? Go again.</li>
-   <li><b>Capture</b>: end in an empty pit on your row to win that seed and all the seeds opposite.</li>
-   <li><b>Avalanche</b>: end on a pit with seeds and you scoop them up and keep going.</li>
-   <li><b>Random</b>: uneven pits to start, the same for both sides.</li>
-   <li>The game ends when a row is empty. Seeds left on your row are yours. Most seeds wins.</li>
-  </ul>
+  <svg class="demo" viewBox="0 0 321 114" role="img" aria-label="Four seeds from one pit drop into the next two pits, the store on the right, and the first pit of the top row"><rect x="1" y="1" width="319" height="112" rx="38" fill="#b07c46"/><g fill="#472a13"><rect x="15" y="29" width="32" height="56" rx="16"/><rect x="274" y="29" width="32" height="56" rx="16"/><circle cx="73" cy="40" r="13.5"/><circle cx="108" cy="40" r="13.5"/><circle cx="143" cy="40" r="13.5"/><circle cx="178" cy="40" r="13.5"/><circle cx="213" cy="40" r="13.5"/><circle cx="248" cy="40" r="13.5"/><circle cx="73" cy="74" r="13.5"/><circle cx="108" cy="74" r="13.5"/><circle cx="143" cy="74" r="13.5"/><circle cx="178" cy="74" r="13.5"/><circle cx="213" cy="74" r="13.5"/><circle cx="248" cy="74" r="13.5"/></g><circle cx="178" cy="74" r="13.5" fill="none" stroke="#ffe9bd" stroke-width="2"/><ellipse cx="213" cy="74" rx="5.4" ry="4.8" fill="#a5565b"/><ellipse cx="248" cy="74" rx="5.4" ry="4.8" fill="#c69a58"/><ellipse cx="290" cy="57" rx="5.4" ry="4.8" fill="#7c9462"/><ellipse cx="248" cy="40" rx="5.4" ry="4.8" fill="#6d7ea0"/><g fill="none" stroke="#fff3d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M181 92q15 13 29 2m-7-1 7 1-1 7"/><path d="M217 92q15 13 28 2m-7-1 7 1-1 7"/><path d="M253 92q21 12 34-1m-7 0 7 0 0 7"/><path d="M286 23q-17-13-33-1m7 1-7-1 1-7"/></g></svg>
+  <p id="howSide">The bottom row and the store on the right are yours.</p>
+  <p>Pick one of your pits, and its seeds drop one by one into the pits after it. If the last one lands in your store, you go again.</p>
+  <p>The game ends when a row runs out. You keep any seeds left on your row, and whoever has the most wins.</p>
+  <h3>Capture</h3>
+  <p>Land your last seed in an empty pit on your row, and you win the seeds across from it.</p>
+  <h3>Avalanche</h3>
+  <p>Land your last seed in a pit with seeds, and you pick them all up and keep going.</p>
+  <h3>Random</h3>
+  <p>The pits start uneven, but both players get the same.</p>
  </div>
 </div>
 
@@ -911,7 +913,7 @@ $('#quick').onclick=()=>{S.quick=!S.quick;$('#quick').setAttribute('aria-pressed
 const soundUI=()=>{$('#sound').setAttribute('aria-pressed',S.sound);$('#wave').style.display=S.sound?'':'none';$('#mute').style.display=S.sound?'none':''};
 $('#sound').onclick=()=>{S.sound=!S.sound;soundUI();savePrefs();if(S.sound)SFX.extra()};
 const howBtn=$('#howBtn'),howPop=$('#howPop');
-const setHow=on=>{howPop.hidden=!on;howBtn.setAttribute('aria-expanded',on)};
+const setHow=on=>{if(on)$('#howSide').textContent=S.g.opp==='friend'?`${nm(0)} has the bottom row and the store on the right. ${nm(1)} has the top row and the store on the left.`:'The bottom row and the store on the right are yours.';howPop.hidden=!on;howBtn.setAttribute('aria-expanded',on)};
 howBtn.onclick=e=>{e.stopPropagation();setHow(howPop.hidden)};
 document.addEventListener('click',e=>{if(!howPop.hidden&&!howPop.contains(e.target))setHow(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setHow(false);ask(false)}});
