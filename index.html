@@ -115,7 +115,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pic b{font:400 19px/1.15 Macondo,Georgia,serif;display:flex;align-items:center;gap:5px}
 .pic i{font-size:15px;line-height:1.25;opacity:.8}.pic small{font-size:13px;line-height:1.25;opacity:.8}
 .pic[aria-pressed=false]{opacity:.6}.pic[aria-pressed=false]:hover{opacity:.9}
-.spd button[aria-pressed=true]::before,.pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#b4505a 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
+.pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#b4505a 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
 #kinds{padding:4px 0 8px}#kinds .pic svg{max-width:104px}#kinds .pic b{font-size:21px}
 .pic.sm{flex:none;width:50px;min-height:62px;padding:2px 0}.pic.sm svg{width:48px}
 .pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
@@ -140,10 +140,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 @media(max-width:560px){.acts,.rules{flex:1 1 100%}.ib .lb{display:none}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px}.q{display:none}}
 /* storybook text controls */
 .corner .ib{background:none;box-shadow:none;color:light-dark(#3a2412,#f1e4c4);filter:drop-shadow(0 1px 0 light-dark(rgba(255,250,230,.6),rgba(0,0,0,.5)))}
-.corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}
-.spd{display:flex;align-items:center}
-.spd button{border:0;background:none;min-height:44px;padding:0 7px;font:400 19px/1 Macondo,Georgia,serif;color:light-dark(#3a2412,#f1e4c4);opacity:.62;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:8px}
-.spd button[aria-pressed=true],.spd button:hover{opacity:1}.spd button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}#quick[aria-pressed=true] path{fill:currentColor}
 .corner .ib svg{width:24px;height:24px}
 .bar{justify-content:center;text-align:center;gap:6px}
 .bar .msg{flex-basis:100%}
@@ -259,10 +256,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
 </defs>
 <rect width="1200" height="420" fill="url(#gs)"/>
 <g id="stars" fill="#fff" style="opacity:var(--stars)"></g>
-<path d="M1010 170 L380 420 L640 420Z M1010 170 L0 360 L0 420 L120 420Z" fill="#fff6d0" style="opacity:var(--rays)"/>
-<circle cx="1010" cy="170" r="140" fill="url(#gl)"/>
-<mask id="cm" maskUnits="userSpaceOnUse" x="900" y="60" width="220" height="220"><rect x="900" y="60" width="220" height="220" fill="#fff"/><circle cx="1023" cy="161" r="29" fill="#000" style="opacity:var(--crescent)"/></mask>
-<circle cx="1010" cy="170" r="34" style="fill:var(--orb)" mask="url(#cm)"/>
+<path d="M612 170 L170 420 L350 420Z M612 170 L960 420 L1170 420Z" fill="#fff6d0" style="opacity:var(--rays)"/>
+<circle cx="612" cy="170" r="140" fill="url(#gl)"/>
+<mask id="cm" maskUnits="userSpaceOnUse" x="502" y="60" width="220" height="220"><rect x="502" y="60" width="220" height="220" fill="#fff"/><circle cx="625" cy="161" r="29" fill="#000" style="opacity:var(--crescent)"/></mask>
+<circle cx="612" cy="170" r="34" style="fill:var(--orb)" mask="url(#cm)"/>
 <g filter="url(#frough)"><path id="hill" style="fill:var(--hill)"/><g id="far0" style="fill:var(--far0)"></g>
 <g id="far" style="fill:var(--far)"></g></g>
 <g transform="translate(830 302) scale(.95)" filter="url(#frough)">
@@ -288,8 +285,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
 <div class="top">
  <h1>Woodland Mancala</h1>
  <div class="corner">
-  <div class="spd" id="speed" role="group" aria-label="Speed"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Fast</button></div>
   <button class="ib" id="howBtn" type="button" aria-label="How to play" title="How to play" aria-expanded="false" aria-controls="howPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+  <button class="ib" id="quick" type="button" aria-pressed="false" aria-label="Fast moves" title="Fast moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5v11l8.5-5.5zM12.5 6.5v11l8.5-5.5z"/></svg></button>
   <button class="ib" id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
  </div>
  <div class="pop" id="howPop" hidden>
@@ -917,8 +914,8 @@ $('#cancel').onclick=closeSetup;
 $('#startBtn').onclick=()=>{showSetup(false);newGame()};
 $('#again').onclick=()=>{S.sel.opp=S.g.opp;newGame();if(!$('#setup').hidden)showSetup(false)};
 $('#undo').onclick=undo;
-const speedUI=()=>{for(const b of $('#speed').children)b.setAttribute('aria-pressed',S.quick===(b.dataset.v==='1'))};
-$('#speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.quick=b.dataset.v==='1';speedUI();savePrefs()};
+const speedUI=()=>{const b=$('#quick'),t=S.quick?'Fast moves: on':'Fast moves: off';b.setAttribute('aria-pressed',S.quick);b.title=t};
+$('#quick').onclick=()=>{S.quick=!S.quick;speedUI();savePrefs();const t=S.quick?'Fast moves on':'Fast moves off';msg(t);setTimeout(()=>{if($('#msg').textContent===t)msg('')},1600)};
 const soundUI=()=>{$('#sound').setAttribute('aria-pressed',S.sound);$('#wave').style.display=S.sound?'':'none';$('#mute').style.display=S.sound?'none':''};
 $('#sound').onclick=()=>{S.sound=!S.sound;soundUI();savePrefs();if(S.sound)SFX.extra()};
 const howBtn=$('#howBtn'),howPop=$('#howPop');
