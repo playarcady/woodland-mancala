@@ -72,13 +72,15 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .card{background:var(--paper);color:var(--pink);border-radius:12px;padding:9px 16px 11px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.2);max-width:92%}
 .card h2{font:400 23px/1.1 Macondo,Georgia,serif;margin:0}
 .card table{margin:3px auto 7px;border-collapse:collapse}
-.card th,.card td{padding:1px 8px;font-size:15px;line-height:1.25;font-variant-numeric:lining-nums}
-.card thead th{font:400 16px/1.2 Macondo,Georgia,serif;max-width:7.5em;overflow-wrap:anywhere;vertical-align:bottom}
-.card tbody th{font-weight:500;font-size:13px;text-align:left;padding-left:0;white-space:nowrap}
-.card td{font-weight:800}
+.card th,.card td{padding:1px 10px;font-variant-numeric:lining-nums}
+.card th{font:400 16px/1.2 Macondo,Georgia,serif;max-width:7.5em;overflow-wrap:anywhere;vertical-align:bottom}
+.card td{font:400 24px/1.1 Macondo,Georgia,serif;white-space:nowrap}
+.card td small{font:500 13px/1 "Alegreya Sans",system-ui,sans-serif}
+.card .mw .t,.card .tw .m{opacity:.6}
+.card .mw th.m::before,.card .tw th.t::before{content:"";display:inline-block;width:1.15em;height:.84em;margin-right:.25em;vertical-align:-.04em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
 .card .m{color:light-dark(#8a5a0c,#f0cd84)}.card .t{color:light-dark(#97324a,#f2a9b6)}
 .card .btn{min-height:34px;padding:0 14px;font-size:14px}
-@media(max-width:700px){.card{padding:5px 12px 7px}.card h2{font-size:19px}.card table{margin:0 auto 4px}.card th,.card td{font-size:13px;line-height:1.2}.card thead th{font-size:14px}.card tbody th{font-size:12px}}
+@media(max-width:700px){.card{padding:5px 12px 7px}.card h2{font-size:19px}.card table{margin:0 auto 4px}.card th{font-size:14px}.card td{font-size:21px}.card td small{font-size:12px}}
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
 .rules{display:flex;flex-wrap:wrap;gap:8px}
@@ -156,11 +158,20 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100v
 .who .av{width:100%;max-width:132px}
 .who .av svg{display:block;width:100%;height:auto;overflow:visible}
 .who.on .av{animation:bob 1.5s ease-in-out infinite}
+/* end of game: the winner wears a crown and hops, the loser fades back */
+.who .av{position:relative}
+.who.won .av::after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:34%;aspect-ratio:44/32;transform:translate(-50%,-100%) rotate(var(--cr));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.who.won .av{animation:hop .5s ease-out 3}
+.who.lost .av,.who.lost .nm{opacity:.5;transition:opacity .4s}.who.lost .av{filter:saturate(.45)}
+.nm .up{animation:up .7s ease-out .5s 2}
+@keyframes up{0%,100%{transform:none}40%{transform:scale(1.3);color:#ffd977}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .nm b{display:block;font:400 clamp(19px,2.2vw,25px)/1.1 Macondo,Georgia,serif;color:#fbf3dc;text-shadow:0 1px 2px rgba(15,25,8,.75),0 0 8px rgba(15,25,8,.45);overflow-wrap:anywhere}
 .who.you .nm b{color:#f7d993}.who.them .nm b{color:#f6bcc5}
 .nm small{display:block;white-space:pre-line;font-size:14px;color:#f1e8cf;text-shadow:0 1px 2px rgba(15,25,8,.75),0 0 6px rgba(15,25,8,.4);line-height:1.25;margin-top:2px}
 .nm small:empty{display:none}
+.nm small{font-weight:700}.nm .lv{font-weight:400;font-style:italic;font-size:13.5px;color:#d9d2b4;margin-top:1px}
 .q{position:absolute;left:58%;bottom:calc(100% - 2px);width:max-content;max-width:min(240px,40vw);padding:6px 12px 7px;background:#f7eed8;color:#3a2412;
  font:italic 500 15px/1.3 "Alegreya Sans",system-ui,sans-serif;border-radius:16px 18px 15px 3px;box-shadow:0 2px 0 rgba(60,35,10,.25);text-align:left}
 .q:empty{display:none}
@@ -200,7 +211,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  .who .av{width:60px;flex:none}
  .q{position:static;order:3;max-width:none;flex:1 1 auto;width:auto;border-radius:14px 16px 14px 14px}
 }
-@media(prefers-reduced-motion:reduce){.who.on .av{animation:none}.turnb.bump{animation:none}.fly,.smoke,.sd.new{animation:none}}
+@media(prefers-reduced-motion:reduce){.who.on .av,.who.won .av,.nm .up{animation:none}.turnb.bump{animation:none}.fly,.smoke,.sd.new{animation:none}}
 </style>
 </head>
 <body>
@@ -274,12 +285,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
 <main>
  <div class="hang" id="hang" hidden><div class="turnb" id="turnb" aria-live="polite"><span class="ta"></span><span class="tt"></span></div></div>
  <div class="field">
- <div class="who them" id="sThem"><span class="q" id="quip" aria-live="polite"></span><div class="av"></div><div class="nm"><b></b><small></small></div></div>
+ <div class="who them" id="sThem"><span class="q" id="quip" aria-live="polite"></span><div class="av"></div><div class="nm"><b></b><small class="lv"></small><small></small></div></div>
  <div class="wrap">
   <div class="board" id="board"></div>
   <div class="end" id="end"><div class="card"><h2 id="endT">You win!</h2><table id="endS"></table><button class="btn main" id="again" type="button">Play again</button></div></div>
  </div>
- <div class="who you" id="sYou"><div class="av"></div><div class="nm"><b></b><small></small></div></div>
+ <div class="who you" id="sYou"><div class="av"></div><div class="nm"><b></b><small class="lv"></small><small></small></div></div>
  </div>
 
  <div class="bar">
@@ -554,7 +565,7 @@ function hoot(when,f,dur,vol){const a=ac();if(!a)return;const t=a.currentTime+wh
  if(!hbuf){hbuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=hbuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
  const n=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();n.buffer=hbuf;b.type='bandpass';b.frequency.value=f*1.15;b.Q.value=3;g.gain.value=.9;n.connect(b).connect(g).connect(out);n.start(t);n.stop(t+dur+.02)}
 const VOICE={
- owl:()=>{hoot(0,415,.2,.085);hoot(.36,415,.13,.075);hoot(.55,415,.52,.095)},
+ owl:()=>{}, /* quiet for now: a new hoot is being chosen */
  pip:()=>{vo(260,640,.12,.07,'sine',0,.01);vo(560,780,.08,.045,'sine',.14,.005)},
  tansy:()=>{for(let k=0;k<4;k++)tick(k*.05,.08,3200+k*300);vo(1700,2150,.06,.03,'sine',.23,.005)},
  bramble:()=>{puff(0,.09,.09,900);puff(.13,.09,.09,1050);vo(950,1250,.07,.03,'sine',.29,.005)},
@@ -607,12 +618,17 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
    <path d="${d}" fill="none" stroke="rgba(255,232,196,.35)" stroke-width="2" transform="translate(0 1.5)"/><path d="${d}" fill="none" stroke="rgba(46,22,6,.45)" stroke-width="1.2"/></g>`};
  new ResizeObserver(draw).observe(board)}
 
+/* where a crown sits on each character's head: left %, top %, tilt */
+const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],rabbit:[42,40,-6],frog:[50,42,0],ladybug:[23,53,-8],acorn:[48,29,-4],robin:[40,30,-8]};
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
  if(el.dataset.av!==a){el.querySelector('.av').innerHTML=svg(a);el.dataset.av=a}
  const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;b.style.fontSize=lw>9&&innerWidth>700?`clamp(12px,${(20/lw).toFixed(2)}vw,${(225/lw).toFixed(1)}px)`:'';
  const lv=vsBot()&&p===1?ch(S.g.opp).level:onl()&&p!==O.seat&&O.R&&O.names[p]==null&&O.seat!=null?'Waiting to join room '+O.code:onl()&&!O.R&&p!==mine()?'Not connected':'';
  const w=vsBot()||onl()&&O.R&&O.seat!=null&&O.names[1-O.seat]!=null?recOf(recKey()):null,wn=w&&w.w+w.l+w.d?(p===mine()?w.w:w.l):null;
- el.querySelector('small').textContent=[lv,wn==null?'':wn+(wn===1?' win':' wins')].filter(Boolean).join('\n');
+ const df=S.over?S.pits[p?13:6].length-S.pits[p?6:13].length:0;
+ const[le,we]=el.querySelectorAll('small');le.textContent=lv;{const x=wn==null?'':wn+(wn===1?' win':' wins');if(we.textContent!==x){we.classList.toggle('up',S.over&&!!x&&df>0);we.textContent=x}}
+ el.classList.toggle('won',df>0);el.classList.toggle('lost',df<0);
+ const[cx,cy,cr]=CROWN[a]||[50,0,0];el.style.setProperty('--cx',cx+'%');el.style.setProperty('--cy',cy+'%');el.style.setProperty('--cr',cr+'deg');
  el.classList.toggle('on',live&&!S.over&&S.turn===p)}
 function render(fx={}){
  const c=counts(),t=S.turn,live=!onl()||!!O.g,canPlay=!busy&&!S.over&&live&&human(t);
@@ -680,18 +696,18 @@ async function bot(){const my=gid,o=ch(S.g.opp);busy=true;render();
  const m=choose(counts(),1,o.lv,S.g.mode);
  render({cur:m});await wait(S.quick?150:350);if(my!==gid)return;run(m)}
 
-/* end card: one column per player, so every number sits under its owner */
-function score(ms,a,b,r){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
- const row=(c,l,x,y)=>{const t=el('tr',c),h=el('th','',l);h.scope='row';t.append(h,el('td','t',y),el('td','m',x));return t};
- const hd=el('thead'),hr=el('tr'),bd=el('tbody');hr.append(el('td'),el('th','t',nm(1-ms)),el('th','m',nm(ms)));hd.append(hr);
- bd.append(row('','Seeds',a,b));if(r&&r.w+r.l)bd.append(row('','Games won',r.w,r.l));$('#endS').replaceChildren(hd,bd)}
+/* end card: this game only, one column per player. Running totals live under each character's name. */
+function score(ms,a,b){const el=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
+ const h=document.createElement('tr'),r=document.createElement('tr'),n=(c,x)=>{const t=el('td',c,x);t.append(el('small','',x===1?' seed':' seeds'));return t};
+ h.append(el('th','t',nm(1-ms)),el('th','m',nm(ms)));r.append(n('t',b),n('m',a));
+ $('#endS').replaceChildren(h,r);$('#endS').className=a>b?'mw':a<b?'tw':''}
 function end(){S.over=true;
  const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;let T;
  if(meP)tally(a>b?'w':a<b?'l':'d');render();
- if(meP)T=a>b?'You win!':a<b?`${nm(1-ms)} wins`:'Draw!';else T=a>b?`${nm(ms)} wins!`:a<b?`${nm(1-ms)} wins!`:'Draw!';
+ if(meP)T=a>b?'You win!':a<b?'You lost':'Draw!';else T=a>b?`${nm(ms)} wins!`:a<b?`${nm(1-ms)} wins!`:'Draw!';
  if(vsBot()){const L=ch(S.g.opp).L;say(pick(a>b?L.lose:a<b?L.win:L.tie))}
  (a===b?SFX.draw:meP&&a<b?SFX.lose:SFX.win)();
- $('#endT').textContent=T;banner(T,'done','');score(ms,a,b,meP?recOf(recKey()):null);$('#end').classList.add('on');msg('')}
+ $('#endT').textContent=T;banner(T,'done','');score(ms,a,b);$('#end').classList.add('on');msg('')}
 
 function undo(){if(busy||!S.hist.length||onl())return;gid++;let s;
  if(vsBot()){do{s=S.hist.pop()}while(s.turn!==0&&S.hist.length)}else s=S.hist.pop();
