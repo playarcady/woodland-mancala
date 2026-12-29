@@ -173,7 +173,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 /* ---------- field: characters flank the board ---------- */
 main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100vh - 470px) * 4.7))) + 2 * var(--cw))}
 .hang{margin:0 0 2px;min-height:38px}
-.turnb{color:#fff8e6;text-shadow:0 1px 2px rgba(20,30,10,.85),0 0 10px rgba(20,30,10,.55)}
+.turnb.them{color:#ffc6cf}.turnb{color:#ffdf8e;text-shadow:0 1px 2px rgba(20,30,10,.85),0 0 10px rgba(20,30,10,.55)}
 .ta{display:none}
 .field{display:grid;grid-template-columns:var(--cw) minmax(0,1fr) var(--cw);column-gap:4px}
 .who{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:2;min-width:0}
@@ -183,6 +183,9 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(1220px,max(560px,calc((100v
 .who .av{width:100%;max-width:132px}
 .who .av svg{display:block;width:100%;height:auto;overflow:visible}
 .who.on .av{animation:bob 1.5s ease-in-out infinite}
+/* whose turn it is: they stand forward, the one waiting fades back */
+.who .av,.who .nm{transition:opacity .3s,filter .3s,scale .3s}
+.who.on .av{scale:1.1}.who.off .av{scale:.92;opacity:.5;filter:saturate(.5)}.who.off .nm{opacity:.55}
 /* end of game: the winner wears a crown and hops, the loser fades back */
 .who .av{position:relative}
 .who.crown .av::after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:34%;aspect-ratio:44/32;transform:translate(-50%,-100%) rotate(var(--cr));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M5 27 2.5 9.5 13 16.5 22 3.5l9 13 10.5-7L39 27q-17 3.5-34 0Z' fill='%23f2c14e' stroke='%234a2c10' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M7 22.5q15 3 30 0' fill='none' stroke='%23b67d1e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -247,7 +250,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-height:480px) and (min-width:561px){ /* a phone on its side */
  .scene{height:112px}h1{font-size:30px}.top{padding-top:6px}
  main{--cw:clamp(64px,9vw,96px);max-width:calc((100vh - 176px)*3.5 + 2*var(--cw));margin-top:-68px;padding-bottom:8px}
- .hang{min-height:28px}.turnb{font-size:22px}
+ .hang{min-height:28px}.turnb{font-size:22px;color:light-dark(#4d3103,#ffdf8e);text-shadow:0 1px 2px light-dark(rgba(255,250,230,.75),rgba(20,30,10,.85)),0 0 8px light-dark(rgba(255,250,230,.5),rgba(20,30,10,.5))}.turnb.them{color:light-dark(#6f1a2d,#ffc6cf)}
  .board{padding-top:22px;padding-bottom:22px;gap:6px 8px}.wrap{padding-bottom:12px}
  .bar{margin-top:0;gap:0}.msg{font-size:15px;min-height:1.35em;line-height:1.35}
  .plank .seg button,.plank .acts .btn{min-height:40px;font-size:17px;padding:0 6px}.plank .seg,.plank .acts{padding:0 5px}
@@ -683,14 +686,14 @@ const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],ra
 const TOP={pip:.13,tansy:.05,bramble:.31,owl:.05};
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
  if(el.dataset.av!==a){el.querySelector('.av').innerHTML=svg(a);el.dataset.av=a}
- const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;b.style.fontSize=lw>9&&(innerWidth>700||innerWidth>560&&innerHeight<481)?`clamp(12px,${(20/lw).toFixed(2)}vw,${(225/lw).toFixed(1)}px)`:'';
+ const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;const side=innerWidth>560&&innerHeight<481;b.style.fontSize=side?lw>6?`clamp(10px,${(17/lw).toFixed(2)}vw,18px)`:'':lw>9&&innerWidth>700?`clamp(12px,${(20/lw).toFixed(2)}vw,${(225/lw).toFixed(1)}px)`:'';
  const lv=vsBot()&&p===1?ch(S.g.opp).level:onl()&&p!==O.seat&&O.R&&O.names[p]==null&&O.seat!=null?(O.g?'Offline':''):onl()&&!O.R&&p!==mine()?'Not connected':'';
  const w=!onl()||O.R&&O.seat!=null&&O.names[1-O.seat]!=null?recOf(recKey()):null,mineW=(p===mine())!==flip(),wn=w&&w.w+w.l+w.d?(mineW?w.w:w.l):null,crown=wn!=null&&wn>(mineW?w.l:w.w);
  const df=S.over?S.pits[p?13:6].length-S.pits[p?6:13].length:0;
  const[le,we]=el.querySelectorAll('small');le.textContent=lv;{const x=wn==null?'':wn+(wn===1?' win':' wins');if(we.textContent!==x){we.classList.toggle('up',S.over&&!!x&&df>0);we.textContent=x}}
  el.classList.toggle('crown',crown);el.classList.toggle('won',df>0);el.classList.toggle('lost',df<0);
  const[cx,cy,cr]=CROWN[a]||[50,0,0];el.style.setProperty('--hx',cx/100);el.style.setProperty('--hy',crown?cy/100-.24:TOP[a]??cy/100);el.style.setProperty('--cx',cx+'%');el.style.setProperty('--cy',cy+'%');el.style.setProperty('--cr',cr+'deg');
- el.classList.toggle('on',live&&!S.over&&S.turn===p)}
+ el.classList.toggle('on',live&&!S.over&&S.turn===p);el.classList.toggle('off',live&&!S.over&&S.turn!==p&&(!onl()||O.ready))}
 function render(fx={}){
  const c=counts(),t=S.turn,live=!onl()||!!O.g,canPlay=!busy&&!S.over&&live&&human(t);
  for(let d=0;d<14;d++){const el=slots[d],i=view(d),st=i===6||i===13;
