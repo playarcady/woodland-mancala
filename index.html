@@ -63,12 +63,12 @@ font:400 clamp(22px,2.6vw,30px)/1 Macondo,Georgia,serif;text-shadow:0 1px 0 ligh
 .ib svg{width:20px;height:20px}
 .ib[aria-pressed=false]{color:#c9ab84}
 .ib:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.pop{position:absolute;top:calc(100% + 8px);right:calc(16px + var(--out));width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;padding:12px 16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pop{position:absolute;top:calc(100% + 8px);right:calc(16px + var(--out));width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .pop h2{font:400 28px/1.1 Macondo,Georgia,serif;margin:0 0 6px}
 .pop .x{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:10px;border:0;background:none;color:inherit;opacity:.65;cursor:pointer}.pop .x:hover{opacity:1}
 .pop p{margin:0 0 6px;font-size:16px;line-height:1.35;text-wrap:pretty}.pop h3{font:400 21px/1.1 Macondo,Georgia,serif;margin:0 0 2px}.demo{display:block;width:100%;max-width:262px;margin:0 auto 6px}.demo text{font:italic 500 16px 'Alegreya Sans',sans-serif}
-.pop section+section{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
-@media(min-width:760px){.pop:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:min(800px,calc(100vw - 32px));padding:16px 20px 18px}.pop section{padding-right:20px}.pop section+section{margin:0;padding:0 0 0 20px;border-top:0;border-left:1.5px solid var(--line)}}
+.pop section{padding:14px 16px 18px}.pop section+section{background:light-dark(#d9c09a,#38432f)} /* options: a page of their own */
+@media(min-width:760px){.pop:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:min(800px,calc(100vw - 32px))}.pop section{padding:16px 20px 20px}}
 .eg{display:flex;align-items:center;gap:16px;margin:10px 0 0}.eg div{flex:1;min-width:0}.eg svg{flex:none;width:104px}.pop .eg p{margin:0}
 .fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff27a;box-shadow:0 0 8px 3px rgba(255,236,110,.6);opacity:var(--flies);animation:float 11s ease-in-out infinite;pointer-events:none}
 @keyframes float{0%,100%{transform:translate(0,0)}33%{transform:translate(14px,-20px)}66%{transform:translate(-12px,-8px)}}
