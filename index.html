@@ -209,12 +209,15 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(max(1220px,var(--vh)*113),m
 .nm small:empty{display:none}
 .nm small{font-weight:700;font-variant-numeric:lining-nums}.nm .lv{font-weight:500;font-style:italic;font-size:14.5px;color:#d9d2b4;margin-top:1px}
 .who.them{container-type:inline-size;--w:min(100cqw,132px)}
-/* over the character's own head (--hx, --hy), with room for it to grow and bob on its turn; never wider than their column, growing upwards */
-.q{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 14px - var(--w)*(var(--hy,.2)*1.1 - .05));width:max-content;max-width:calc(100cqw + 4px);padding:5px 10px 6px;background:#f7eed8;color:#3a2412;
+/* over the character's own head (--hx, --hy), moving with it as it grows, shrinks (--sc), bobs or hops; never wider than their column, growing upwards */
+.q{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 7px - var(--w)*(.5 - var(--sc,1)*(.5 - var(--hy,.2))));transition:bottom .3s;width:max-content;max-width:calc(100cqw + 4px);padding:5px 10px 6px;background:#f7eed8;color:#3a2412;
  font-size:clamp(13px,1.5vw,15px);font-style:italic;font-weight:500;line-height:1.2;text-align:center;text-wrap:balance;border-radius:14px 16px 15px 13px;box-shadow:0 2px 5px rgba(30,20,5,.25)}
 .q::after{content:"";position:absolute;top:calc(100% - 1px);left:calc(50% + var(--w)*(var(--hx,.5) - .5));width:12px;height:8px;margin-left:-6px;background:inherit;clip-path:polygon(0 0,100% 0,45% 100%)}
-.who.won .q{margin-bottom:7px} /* the winner hops higher */
-.q:empty{display:none}
+.who.on{--sc:1.1}.who.off{--sc:.92}
+.who.on .q{animation:qbob 1.5s ease-in-out infinite}.who.won .q{animation:qhop .5s ease-out 3}
+@keyframes qbob{0%,100%{translate:0 0}50%{translate:0 -5.5px}}
+@keyframes qhop{0%,100%{translate:0 0}40%{translate:0 -13px}}
+.q:empty{visibility:hidden} /* still there, so it keeps time with the character */
 /* board */
 .wrap{transform:none}
 .wrap::before{bottom:-6px;height:46px;background:rgba(14,30,8,.42);filter:blur(5px)}
@@ -249,6 +252,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix
  .wrap{grid-row:2;grid-column:1}
  .who.you{grid-row:3;grid-column:1;padding:6px 0 0;flex-direction:row-reverse;justify-content:flex-start;text-align:right}
  .who .av{width:60px;flex:none}.who .nm{flex:none;max-width:62%}
+ .q:empty{display:none}.who.on .q,.who.won .q{animation:none}
  .q{position:relative;left:auto;bottom:auto;transform:none;order:3;max-width:210px;flex:0 1 auto;width:auto;margin-left:10px}
  .q::after{top:50%;left:-7px;width:8px;height:12px;margin:-6px 0 0;clip-path:polygon(100% 0,100% 100%,0 55%)}
 }
@@ -264,7 +268,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .bar{margin-top:0;gap:0}.msg{font-size:15px;min-height:1.35em;line-height:1.35}
  .plank .seg button,.plank .acts .btn{min-height:40px;font-size:17px;padding:0 6px}.plank .seg,.plank .acts{padding:0 5px}
  .orb{transform:translateX(-127px)}.who.them{align-self:center;padding-top:0;--w:min(100cqw,78px)}
- .who .av{max-width:78px}.nm b{font-size:18px}.setup{padding-top:4px;padding-bottom:12px;max-height:calc(100dvh - 8px)}
+ .q{margin-bottom:3px}.who .av{max-width:78px}.nm b{font-size:18px}.setup{padding-top:4px;padding-bottom:12px;max-height:calc(100dvh - 8px)}
  .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:84px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
 /* online chat: the speech bubble at the top opens and closes it */
 #chatBtn{position:relative}
@@ -304,7 +308,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .q{font-size:19px;padding:7px 14px 8px}.msg{font-size:22px}.plank .seg button,.plank .acts .btn{font-size:27px;min-height:58px;padding:0 13px}.corner .ib{min-width:60px;min-height:60px}.corner .ib svg{width:34px;height:34px}
  .card{padding:16px 28px 20px}.card h2{font-size:34px}.card th{font-size:23px}.card td{font-size:34px}.card td small{font-size:17px}.card .btn{font-size:24px;min-height:46px}}
 @media(max-width:1180px){.t0{transform:translateX(-46px)}}
-@media(prefers-reduced-motion:reduce){.rp{animation-name:rfade}.chat{animation:none}.who.on .av,.who.won .av,.nm .up{animation:none}.turnb.bump{animation:none}.fly,.smoke,.sd.new{animation:none}}
+@media(prefers-reduced-motion:reduce){.rp{animation-name:rfade}.chat,.who.on .q,.who.won .q{animation:none}.who.on .av,.who.won .av,.nm .up{animation:none}.turnb.bump{animation:none}.fly,.smoke,.sd.new{animation:none}}
 </style>
 </head>
 <body>
@@ -685,7 +689,7 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
 /* whoever has more total wins wears a crown. Where it sits on each head: left %, top %, tilt, width % */
 const CROWN={pip:[50,21.5,0,33],tansy:[33,29.5,-3,29],bramble:[50,30.9,0,30.4],owl:[50,27.3,0,28.5],acorn:[33.5,28.3,-18,25],robin:[48.2,28.7,-3,28.1],frog:[50,37.6,0,34],ladybug:[31.4,52.5,0,22],rabbit:[49,34.5,-2,23]};
 /* the very top of each bot's drawing, for the speech bubble: ears and antennae included */
-const TOP={pip:.16,tansy:.07,bramble:.18,owl:.16};
+const TOP={pip:.142,tansy:.065,bramble:.173,owl:.148};
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
  if(el.dataset.av!==a){el.querySelector('.av').innerHTML=svg(a);el.dataset.av=a}
  const b=el.querySelector('b'),nt=nm(p),lw=Math.max(...nt.split(/\s+/).map(x=>x.length));b.textContent=nt;const side=innerWidth>560&&innerHeight<481;b.style.fontSize=side?lw>6?`clamp(10px,${(17/lw).toFixed(2)}vw,18px)`:'':lw>9&&innerWidth>700?`clamp(12px,${(20/lw).toFixed(2)}vw,${(Math.max(225,el.clientWidth*1.78)/lw).toFixed(1)}px)`:'';
