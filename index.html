@@ -150,7 +150,8 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 #o-code{display:block;font:400 32px/1.1 Macondo,Georgia,serif;margin-bottom:10px}
 #o-who{margin-top:12px;text-wrap:balance}#o-stat{margin-top:10px}
 @media(max-width:560px){.setup{padding:12px 16px 18px}.suh{margin:0 -8px 6px}.pics{gap:4px 6px}.pic b{font-size:17px}#kinds .pic b{font-size:18px}
- .pl{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.pl label{grid-column:1/3}}
+ .pl{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.pl label{grid-column:1/3}.pl.solo label{grid-column:auto}}
+.pl.solo{grid-template-columns:5.2em auto;gap:10px;justify-content:start}
 
 @media(max-width:560px){.acts,.rules{flex:1 1 100%}.ib .lb{display:none}.acts .btn{flex:1 1 auto;justify-content:center;padding:0 8px}}
 /* storybook text controls */
@@ -397,7 +398,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="plank">
   <div class="rules">
    <div class="seg" data-live="mode" role="group" aria-label="Rules"><button type="button" data-v="c">Capture</button><button type="button" data-v="a">Avalanche</button></div>
-   <div class="seg" data-live="seeds" role="group" aria-label="Seeds"><button type="button" data-v="classic">Standard</button><button type="button" data-v="random">Random</button></div>
+   <div class="seg" data-live="seeds" role="group" aria-label="Pebbles"><button type="button" data-v="classic">Standard</button><button type="button" data-v="random">Random</button></div>
   </div>
   <div class="acts">
    <button class="btn" id="undo" type="button">Undo</button>
@@ -515,7 +516,7 @@ const svg=id=>`<svg viewBox="0 0 120 120" aria-hidden="true">${SH}<g filter="url
 const CRIT=['rabbit','frog','ladybug'],CN={rabbit:'Rabbit',frog:'Frog',ladybug:'Ladybug',acorn:'Acorn'};
 const CH=[
 {id:'pip',name:'Pip',art:'pip',lv:1,level:'Easy',
- L:{hi:['Oh! A visitor.','Hello! I just popped up.'],think:['Eeny, meeny…','This one looks nice.'],cap:['Ooh, I caught some!'],ouch:['Oh dear, my seeds!'],again:['Again? Lovely!'],win:['I won? Goodness!'],lose:['Well played!'],tie:['A draw! How cosy.']}},
+ L:{hi:['Oh! A visitor.','Hello! I just popped up.'],think:['Eeny, meeny…','This one looks nice.'],cap:['Ooh, I caught some!'],ouch:['Oh dear, my pebbles!'],again:['Again? Lovely!'],win:['I won? Goodness!'],lose:['Well played!'],tie:['A draw! How cosy.']}},
 {id:'tansy',name:'Tansy',art:'tansy',lv:2,level:'Medium',
  L:{hi:['Let us get to work.'],think:['Counting, counting…','Which pile is heaviest…'],cap:['Into the larder!'],ouch:['My harvest!'],again:['Another trip!'],win:['Hard work pays off.'],lose:['You out-gathered me.'],tie:['Even shares.']}},
 {id:'bramble',name:'Bramble',art:'bramble',lv:3,level:'Hard',
@@ -651,7 +652,7 @@ const clone=P=>P.map(a=>a.map(s=>({...s})));
 const view=d=>onl()&&O.seat===1?(d+7)%14:d;
 const myName=()=>$('#nick').value.trim().slice(0,24)||'You';
 const alone=()=>O.seat==null&&!O.ready; /* online, but not seated yet: show yourself on your own side */
-const nm=p=>onl()?(p===O.seat||alone()&&p===0?myName():O.names[p]||(O.seat==null&&O.ready?'Player '+(p+1):O.pal?.name||'Friend')):vsBot()?(p?ch(S.g.opp).name:myName()):$(p?'#nick2':'#nick').value.trim().slice(0,24)||'Player '+(p+1);
+const nm=p=>onl()?(p===O.seat||alone()&&p===0?myName():O.names[p]||(O.seat==null&&O.ready?'Player '+(p+1):O.pal?.name||'Friend')):vsBot()?(p?ch(S.g.opp).name:'You'):$(p?'#nick2':'#nick').value.trim().slice(0,24)||'Player '+(p+1);
 const av=p=>onl()?(p===O.seat||alone()&&p===0?O.alt||S.g.me:CRIT.includes(O.crit[p])?O.crit[p]:!(O.seat==null&&O.ready)&&O.pal?.crit||'robin'):vsBot()?(p?ch(S.g.opp).art:S.g.me):(p?S.g.me2||'acorn':S.g.me);
 const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,bot:prefs.bot,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24),nick2:$('#nick2').value.trim().slice(0,24)});
 
@@ -703,7 +704,7 @@ function render(fx={}){
   const can=canPlay&&!st&&own(i,t)&&c[i]>0;
   el.classList.toggle('can',can);el.disabled=!can;
   el.classList.toggle('cur',fx.cur===i);el.classList.toggle('hit',!!fx.hit&&fx.hit.includes(i));
-  el.setAttribute('aria-label',`${nm(i>6?1:0).replace(/^You$/,'Your')} ${st?'store':'pit '+(i>6?i-6:i+1)}, ${c[i]} seed${c[i]===1?'':'s'}`)}
+  el.setAttribute('aria-label',`${nm(i>6?1:0).replace(/^You$/,'Your')} ${st?'store':'pit '+(i>6?i-6:i+1)}, ${c[i]} pebble${c[i]===1?'':'s'}`)}
  const bottomOn=live&&!S.over&&t===mine();
  board.classList.toggle('bot-act',bottomOn);board.classList.toggle('top-act',live&&!S.over&&!bottomOn);
  if(kb&&canPlay&&(document.activeElement===document.body||document.activeElement?.disabled)){const ok=slots.filter(b=>!b.disabled);(ok.find(b=>+b.dataset.i===kbAt)||ok[0])?.focus({preventScroll:true})}
@@ -749,9 +750,9 @@ async function run(p){
  const my=gid,who=S.turn;busy=true;if(!onl())S.hist.push({pits:clone(S.pits),turn:S.turn});
  const sp0=S.quick||reduce?.4:1,sp1=S.quick||reduce?.22:.28,g=sow(S.pits,p,S.g.mode);let r,capN=0,sc=0,sp=sp0;
  while(!(r=g.next()).done){const e=r.value;let d=170;
-  if(e.t==='pick'){if(!e.first&&++sc>1)sp=Math.max(sp1,sp*.75);if(!e.first)msg(`Avalanche! Scooping up ${e.n} seeds…`);SFX.pick();render({cur:e.i});d=e.first?240:520}
+  if(e.t==='pick'){if(!e.first&&++sc>1)sp=Math.max(sp1,sp*.75);if(!e.first)msg(`Avalanche! Scooping up ${e.n} pebbles…`);SFX.pick();render({cur:e.i});d=e.first?240:520}
   else if(e.t==='drop'){SFX.drop(e.i===6||e.i===13);render({cur:e.i,id:e.id});d=e.n?170:280}
-  else if(e.t==='aim'){render({hit:[e.i,e.o]});msg(`Capture! ${e.n} seeds to the store.`);SFX.cap(who===mine()||S.g.opp==='friend');d=650}
+  else if(e.t==='aim'){render({hit:[e.i,e.o]});msg(`Capture! ${e.n} pebbles to the store.`);SFX.cap(who===mine()||S.g.opp==='friend');d=650}
   else if(e.t==='cap'){capN=e.n;render({cur:e.i});d=420}
   else if(e.t==='sweep0'){const z=counts().slice(0,6).some(x=>x)?1:0,me=x=>x===mine()&&(vsBot()||onl()&&O.seat!=null);
    msg(`${me(z)?'Your':nm(z)+"'s"} row is empty. ${me(1-z)?'You keep':nm(1-z)+' keeps'} the rest.`);render();d=1200}
@@ -775,7 +776,7 @@ async function bot(){const my=gid,o=ch(S.g.opp);busy=true;render();
 
 /* end card: this game only, one column per player. Running totals live under each character's name. */
 function score(ms,a,b){const el=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
- const h=document.createElement('tr'),r=document.createElement('tr'),n=(c,x)=>{const t=el('td',c,x);t.append(el('small','',x===1?' seed':' seeds'));return t};
+ const h=document.createElement('tr'),r=document.createElement('tr'),n=(c,x)=>{const t=el('td',c,x);t.append(el('small','',x===1?' pebble':' pebbles'));return t};
  h.append(el('th','t',nm(1-ms)),el('th','m',nm(ms)));r.append(n('t',b),n('m',a));
  $('#endS').replaceChildren(h,r);$('#endS').className=a>b?'mw':a<b?'tw':''}
 function card(){const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;
@@ -958,7 +959,8 @@ function sui(){if(!S)return;const s=S.sel,c=kind==='cpu',f=kind==='friend',o=kin
  $('#suBack').hidden=!kind||!!O.inv;
  $('#kinds').hidden=!!kind;$('#kinds').innerHTML=KIND.map(([v,a,n])=>pic(v,a,n)).join('');
  $('#oppChips').hidden=!c;$('#oppChips').innerHTML=CH.filter(x=>x.lv).map(x=>pic(x.id,x.art,x.name,s.opp===x.id,x.level,recOf(x.id)?recTxt(recOf(x.id)):'')).join('');
- $('#p1').hidden=!kind;$('#p1L').textContent=f?'Player 1':'You';$('#nick').placeholder=f?'Name':'Your name';
+ $('#p1').hidden=!kind;$('#p1').classList.toggle('solo',c);$('#nick').hidden=c; /* no name needed against the computer */
+ $('#p1L').textContent=f?'Player 1':'You';$('#nick').placeholder=f?'Name':'Your name';
  $('#meChips').innerHTML=CRIT.filter(id=>!(o&&here&&O.crit[1-O.seat]===id&&(O.alt||s.me)!==id)).map(id=>mini(id,(o&&O.alt||s.me)===id)).join('');
  $('#p2').hidden=!f;$('#me2Chips').innerHTML=['acorn',...CRIT].filter(id=>id!==s.me).map(id=>mini(id,s.me2===id)).join('');
  $('#firstRow').hidden=!(c||f||o&&O.R&&(O.creator||here));
@@ -1019,7 +1021,7 @@ addEventListener('resize',()=>{if(S){strip($('#sYou'),mine());strip($('#sThem'),
 let pend=null;const confirmRestart=(t,f)=>{pend=f;$('#confT').textContent=t;$('#confS').textContent='This restarts the game for both of you.';$('#confS').hidden=!onl();$('#confYes').textContent='Restart';ask(true)};
 const midOnline=()=>onl()&&O.seat!=null&&!S.over&&(O.back?store('online')?.g:O.R&&O.g)?.seq>0; /* leaving now would strand a friend */
 const confirmLeave=f=>{if(!midOnline())return f();pend=f;$('#confT').textContent='Leave this game?';$('#confS').textContent=nm(1-O.seat)+' is still playing.';$('#confS').hidden=O.names[1-O.seat]==null&&!O.back;$('#confYes').textContent='Leave';ask(true)};
-const LBL={mode:{c:'Capture rules',a:'Avalanche rules'},seeds:{classic:'standard seeds',random:'random seeds'}};
+const LBL={mode:{c:'Capture rules',a:'Avalanche rules'},seeds:{classic:'standard pebbles',random:'random pebbles'}};
 function applyLive(k,v){S.sel[k]=v;savePrefs();ask(false);
  if(onl()){if(O.R&&O.seat!=null)newOnline();else{S.g[k]=v;render()}}else{const o=S.sel.opp;S.sel.opp=S.g.opp;newGame();if(!$('#setup').hidden){S.sel.opp=o;sui()}}}
 for(const g of document.querySelectorAll('.seg[data-live]'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.live,v=b.dataset.v;
