@@ -257,7 +257,26 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .orb{transform:translateX(-127px)}.who.them{align-self:center;padding-top:0;--w:min(100cqw,78px)}
  .who .av{max-width:78px}.nm b{font-size:18px}.setup{padding-top:4px;padding-bottom:12px;max-height:calc(100dvh - 8px)}
  .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:84px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.who.on .av,.who.won .av,.nm .up{animation:none}.turnb.bump{animation:none}.fly,.smoke,.sd.new{animation:none}}
+/* online chat: a small speech bubble by your own character opens it */
+.cb{position:absolute;top:calc(100% - 16px);left:50%;margin-left:-22px;width:44px;height:44px;padding:11px;border:0;background:none;color:#f1e8cf;opacity:.7;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(15,25,8,.6))}
+.cb:hover,.cb.new{opacity:1}.cb svg{display:block;width:22px;height:22px}.cb[aria-expanded=true]{visibility:hidden}
+.cb::after{content:"";position:absolute;top:9px;right:8px;width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#c4515f 70%);opacity:0;transition:opacity .6s}.cb.new::after{opacity:1}
+.cb:focus-visible,.chat button:focus-visible{outline:2px solid currentColor;outline-offset:-3px;border-radius:10px}
+.chat{position:absolute;z-index:12;display:flex;flex-direction:column;width:300px;padding:4px 6px 8px 8px;border-radius:12px;background:var(--paper);color:var(--pink);box-shadow:0 6px 20px rgba(0,0,0,.28);animation:capin .2s ease-out}
+.chat button{border:0;background:none;color:inherit;cursor:pointer;flex:none}
+.rx{display:flex;align-items:center;flex:none}.rx button{width:40px;height:44px;padding:7px 5px}.rx svg{display:block;width:30px;height:30px;transition:transform .15s}
+@media(hover:hover){.rx button:hover svg{transform:translateY(-2px)}}
+.rx #chatX{margin-left:auto;width:36px;padding:8px;opacity:.6}.rx #chatX:hover{opacity:1}.rx #chatX svg{width:20px;height:20px;transform:none}
+#log{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 6px;display:flex;flex-direction:column;gap:3px;font-size:16px;line-height:1.3}
+#log:empty{display:none}#log>*{flex:none;max-width:86%;overflow-wrap:anywhere;align-self:flex-start;color:light-dark(#97324a,#f2a9b6)}#log>.m{align-self:flex-end;text-align:right;color:light-dark(#7d510a,#f0cd84)}#log svg{display:block;width:28px;height:28px}
+.wr{display:flex;align-items:center;flex:none;margin:4px 0 0 4px}.wr input{flex:1;font:inherit;font-size:16px;min-height:40px;padding:0 2px;border:0;border-bottom:1.5px solid light-dark(rgba(90,60,30,.35),rgba(240,230,200,.3));border-radius:0;background:none;color:inherit}
+.wr input:focus{outline:none;border-color:currentColor}.wr input::placeholder{color:inherit;opacity:.55;font-style:italic}
+.wr button{width:44px;height:44px;padding:11px;opacity:.75}.wr button:hover{opacity:1}.wr svg{display:block;width:22px;height:22px}
+.rp{position:absolute;z-index:5;width:40px;margin:-34px 0 0 -20px;pointer-events:none;animation:rpop 2.6s ease-out both}.rp svg{display:block;width:100%}
+@keyframes rpop{0%{opacity:0;transform:translateY(14px) scale(.5)}12%{opacity:1;transform:translateY(-2px) scale(1.08)}20%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes rfade{0%,100%{opacity:0}15%,80%{opacity:1}}
+@media(max-width:560px),(max-width:700px) and (min-height:481px){.cb{position:relative;top:0;left:0;margin:0;flex:none}}
+@media(prefers-reduced-motion:reduce){.rp{animation-name:rfade}.chat{animation:none}.who.on .av,.who.won .av,.nm .up{animation:none}.turnb.bump{animation:none}.fly,.smoke,.sd.new{animation:none}}
 </style>
 </head>
 <body>
@@ -340,7 +359,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="board" id="board"></div>
   <div class="end" id="end"><div class="card"><h2 id="endT">You win!</h2><table id="endS"></table><button class="btn main" id="again" type="button">Play again</button></div></div>
  </div>
- <div class="who you" id="sYou"><div class="av"></div><div class="nm"><b></b><small class="lv"></small><small></small></div></div>
+ <div class="who you" id="sYou"><div class="av"></div><div class="nm"><b></b><small class="lv"></small><small></small></div>
+  <button class="cb" id="chatBtn" type="button" aria-label="Chat" title="Chat" aria-expanded="false" aria-controls="chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5.2 0 9 3 9 7s-3.8 7-9 7c-1 0-2-.1-2.900-.4L4.500 20l1-3.900C3.900 14.800 3 13 3 11c0-4 3.800-7 9-7z"/></svg></button></div>
  </div>
 
  <div class="bar">
@@ -389,6 +409,11 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  </dialog>
 
 </main>
+<form class="chat" id="chat" aria-label="Chat" hidden>
+ <div class="rx" id="rx"><button id="chatX" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div id="log" role="log"></div>
+ <div class="wr"><input id="say" maxlength="140" autocomplete="off" enterkeyhint="send" aria-label="Message"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
+</form>
 
 <script>
 {
@@ -637,7 +662,7 @@ const opening=()=>{if(!S.over&&S.turn!==mine()&&(S.g.opp==='friend'||onl()&&O.se
 
 /* ---------- state ---------- */
 let S=null,busy=false,gid=0;
-const O={R:null,code:'',creator:false,seat:null,names:{},crit:{},g:null,ready:false,joining:false,nk:'',alt:null};
+const O={R:null,code:'',creator:false,seat:null,names:{},crit:{},g:null,ready:false,joining:false,nk:'',alt:null,log:[],out:[],got:[],un:false,met:false,heard:false};
 const prefs=store('prefs')||{};
 for(const k of['nick','nick2'])$('#'+k).value=typeof prefs[k]==='string'?prefs[k].slice(0,24):'';
 function fresh(){return{sel:{mode:prefs.mode==='a'?'a':'c',opp:CH.some(c=>c.id===prefs.opp)?prefs.opp:'pip',first:prefs.first===1?1:0,seeds:prefs.seeds==='random'?'random':'classic',me:CRIT.includes(prefs.me)?prefs.me:'rabbit',me2:CRIT.includes(prefs.me2)&&prefs.me2!==prefs.me?prefs.me2:'acorn'},quick:!!prefs.quick,sound:prefs.sound!==false,g:null,pits:null,turn:0,hist:[],over:false}}
@@ -715,7 +740,7 @@ function render(fx={}){
   else{tt=again?`${nm(t)} goes again`:`${nm(t)}'s turn`;}
   tc=live&&t!==mine()?'them':'';banner(tt,tc,'')}
  for(const g of document.querySelectorAll('.seg[data-live]'))for(const b of g.children)b.setAttribute('aria-pressed',S.g[g.dataset.live]===b.dataset.v);
- tabTitle()}
+ chatUI();tabTitle()}
 function banner(tt,tc,a){const tb=$('#turnb');$('#hang').hidden=!tt;const k=tt+'|'+tc+'|'+a;if(tb.dataset.k===k)return;tb.dataset.k=k;tb.querySelector('.tt').textContent=tt;tb.querySelector('.ta').innerHTML=a?svg(a):'';tb.className='turnb '+tc;void tb.offsetWidth;tb.classList.add('bump')}
 const tabTitle=()=>{document.title=document.hidden&&onl()&&O.g&&!busy&&!S.over&&S.turn===O.seat?'Your turn!':'Woodland Mancala'};
 document.addEventListener('visibilitychange',()=>S&&tabTitle());
@@ -776,13 +801,13 @@ function score(ms,a,b){const el=(t,c,x)=>{const e=document.createElement(t);e.cl
  const h=document.createElement('tr'),r=document.createElement('tr'),n=(c,x)=>{const t=el('td',c,x);t.append(el('small','',x===1?' seed':' seeds'));return t};
  h.append(el('th','t',nm(1-ms)),el('th','m',nm(ms)));r.append(n('t',b),n('m',a));
  $('#endS').replaceChildren(h,r);$('#endS').className=a>b?'mw':a<b?'tw':''}
-function end(){S.over=true;
- const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;let T;
+function card(){const ms=mine(),a=S.pits[ms?13:6].length,b=S.pits[ms?6:13].length,meP=vsBot()||onl()&&O.seat!=null;
+ $('#endT').textContent=a===b?'Draw!':meP?a>b?'You win!':'You lost':`${nm(a>b?ms:1-ms)} wins!`;score(ms,a,b);return{a,b,meP}}
+function end(){S.over=true;const{a,b,meP}=card();
  if(meP||S.g.opp==='friend')tally(a>b?'w':a<b?'l':'d');render();
- if(meP)T=a>b?'You win!':a<b?'You lost':'Draw!';else T=a>b?`${nm(ms)} wins!`:a<b?`${nm(1-ms)} wins!`:'Draw!';
  if(vsBot()){const L=ch(S.g.opp).L;say(pick(a>b?L.lose:a<b?L.win:L.tie))}
  (a===b?SFX.draw:meP&&a<b?SFX.lose:SFX.win)();
- $('#endT').textContent=T;banner(T,'done','');score(ms,a,b);$('#end').classList.add('on');msg('')}
+ banner($('#endT').textContent,'done','');$('#end').classList.add('on');msg('')}
 
 function undo(){if(busy||!S.hist.length||onl())return;gid++;again=false;let s;
  if(vsBot()){do{s=S.hist.pop()}while(s.turn!==0&&S.hist.length)}else s=S.hist.pop();
@@ -857,21 +882,21 @@ const okG=g=>!!g&&typeof g==='object'&&typeof g.id==='string'&&g.id.length<24&&N
 const normCode=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/([a-z])(\d)/g,'$1-$2').replace(/^-+|-+$/g,'').slice(0,30);
 const WORDS=['acorn','fern','moss','thistle','clover','hazel','willow','bluebell','pinecone','dewdrop','bramble','hollow'];
 const others=()=>O.R?O.R.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.v===1):[];
-function pub(){store('online',O.R?{code:O.code,creator:O.creator,seat:O.seat,g:O.g,at:O.at}:null);
- if(O.R&&O.ready)O.R.presence({v:1,name:$('#nick').value.trim().slice(0,24),crit:O.alt||S.sel.me,seat:O.seat,g:O.g}).catch(()=>{})}
+function pub(){store('online',O.R?{code:O.code,creator:O.creator,seat:O.seat,g:O.g,at:O.at,log:O.log,out:O.out,got:O.got,un:O.un}:null);
+ if(O.R&&O.ready)O.R.presence({v:1,name:$('#nick').value.trim().slice(0,24),crit:O.alt||S.sel.me,seat:O.seat,g:O.g,c:O.out}).catch(()=>{})}
 function adopt(g){gid++;again=false;busy=false;O.g=g;S.sel.mode=S.g.mode=g.mode;S.sel.seeds=S.g.seeds=g.seeds==='random'?'random':'classic';if(g.seq===0)S.st={b:g.b,turn:g.turn,id:g.id};else if(S.st?.id!==g.id)S.st=null;ask(false);S.pits=pitsFrom(g.b);S.turn=g.turn;S.over=false;S.hist=[];$('#end').classList.remove('on');render();if(g.over)end();else{turnMsg();if(g.seq===0&&O.seat!=null&&O.vk!==g.id){O.vk=g.id;opening()}}}
 function newOnline(st){S.g={...S.sel,opp:'online'};const b=st?st.b:startCounts(S.g.seeds);
  adopt({id:Math.random().toString(36).slice(2,10),t:Date.now(),seq:0,mode:S.g.mode,seeds:S.g.seeds,b,turn:st?st.turn:S.g.first===0?O.seat:1-O.seat,over:false,last:null});pub();showSetup(false)}
 function moveOnline(p){if(!O.g||busy)return;const r=sim(counts(),p,S.g.mode);O.g={...O.g,seq:O.g.seq+1,b:r.b,turn:r.next,over:r.over,last:{p,s:O.seat}};pub();run(p)}
 function sync(){
  if(!S||!onl()||!O.R||!O.ready)return;
- const ps=others();if(ps.length)O.at=Date.now();O.names={};O.crit={};
+ const ps=others();if(ps.length)O.at=Date.now();hearChat(ps);O.names={};O.crit={};
  for(const p of ps){const s=p.presence.seat;if(s===0||s===1){O.names[s]=String(p.presence.name||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,24)||'Friend';O.crit[s]=p.presence.crit}}
  /* two of the same animal are hard to tell apart, so the second player gets another one */
  if(O.seat===1&&O.crit[0]===(O.alt||S.sel.me)){O.alt=CRIT.find(c=>c!==O.crit[0]);pub()}
  const nk=JSON.stringify([O.names,O.crit,O.alt]);const changed=nk!==O.nk;O.nk=nk;
  if(busy)return;
- if(changed)sui();
+ if(changed){sui();if(S.over){card();msg('')}}
  let best=null;for(const p of ps){const g=p.presence.g;if(okG(g)&&(!best||g.t>best.t||(g.id===best.id&&g.seq>best.seq)))best=g}
  if(!best){if(!O.g&&O.seat===0&&O.names[1]!=null)newOnline();else{render();if(changed)turnMsg()}return}
  if(!O.g||best.id!==O.g.id){if(!O.g||best.t>O.g.t){const had=!!O.g;adopt(best);pub();showSetup(false);if(had)msg(`${nm(1-mine())} started a new game.`)}else render();return}
@@ -886,7 +911,7 @@ async function joinRoom(code,creator){
  if(!onl()){S.g={...S.sel};newGame()}
  sui();const saved=store('online');
  try{const R=await roomApi.join(window.claude?'wm-'+code:code);
-  Object.assign(O,{R,at:saved&&saved.code===code&&saved.at||Date.now(),code,creator,seat:null,names:{},crit:{},g:null,ready:false,nk:''});
+  Object.assign(O,{R,at:saved&&saved.code===code&&saved.at||Date.now(),code,creator,seat:null,names:{},crit:{},g:null,ready:false,nk:'',heard:false,...chatFrom(saved&&saved.code===code?saved:null)});
   if(saved&&saved.code===code&&okG(saved.g))adopt(saved.g);
   R.onPeers(()=>sync(),()=>msg('The room connection closed. Reload to rejoin.'));
   msg('Joining room '+code+'…');sui();
@@ -897,7 +922,47 @@ async function joinRoom(code,creator){
   O.ready=true;pub();render();turnMsg();sync()}
  catch(e){O.R=null;$('#code').value=code;O.err=window.claude?'Could not open that room. Check the code and try again.':'Could not connect from this network. Try another wifi or mobile data.';msg(O.err)}
  O.joining=false;sui()}
-async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null,names:{},crit:{},g:null,ready:false,nk:'',alt:null});store('online',null);if(R)try{await R.leave()}catch(e){}}
+async function leaveRoom(){const R=O.R;Object.assign(O,{R:null,code:'',seat:null,names:{},crit:{},g:null,ready:false,nk:'',alt:null,heard:false,...chatFrom(null)});$('#say').value='';store('online',null);if(R)try{await R.leave()}catch(e){}}
+
+/* ---------- chat and reactions ----------
+   Each player's last few messages travel with the rest of what they share (see pub), so one that gets lost
+   on the way arrives with the next update. */
+const face=(c,d,f)=>`<path d="M60 15C93 12 109 37 106 65C103 94 83 106 56 105C28 104 12 86 14 58C16 32 34 17 60 15Z" fill="${c}"/><path d="M74 17C96 23 109 41 106 65C103 94 83 106 56 105C88 94 98 56 74 17Z" fill="${d}"/>${f}`;
+const lines=(d,w=6)=>`<path d="${d}" fill="none" stroke="#2b1d14" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const REACT={
+ heart:['Heart',`<path d="M60 104C26 82 12 62 15 42C18 20 46 14 60 38C72 14 102 18 105 42C108 62 92 84 60 104Z" fill="#d9566a"/><path d="M88 22C100 25 104 34 105 42C108 62 92 84 60 104C82 78 96 52 88 22Z" fill="#b23c50"/><path d="M27 46Q28 34 38 31" fill="none" stroke="#f3a3ae" stroke-width="6" stroke-linecap="round"/>`],
+ laugh:['Laughing',face('#e2b153','#c8923a',lines('M29 51Q38 39 46 51M70 51Q78 39 87 51')+'<path d="M34 65Q58 71 82 65Q80 92 58 92Q36 92 34 65Z" fill="#4a1d18"/><path d="M44 86Q58 74 72 86Q66 92 58 92Q50 92 44 86Z" fill="#e2737c"/>')],
+ wow:['Surprised',face('#8fa3c9','#7084ae','<circle cx="40" cy="52" r="11" fill="#fff"/><circle cx="76" cy="52" r="11" fill="#fff"/>'+eye(40,52,6)+eye(76,52,6)+'<ellipse cx="58" cy="82" rx="8" ry="10" fill="#33201a"/>')],
+ cry:['Crying',face('#a794be','#8876a2',eye(39,57,6.5)+eye(75,57,6.5)+lines('M28 42L44 37M86 42L70 37',5)+lines('M44 86Q57 74 70 86')+'<path d="M83 66Q94 82 83 88Q72 82 83 66Z" fill="#bfe3f2"/>')],
+ grr:['Grumpy',face('#c9655f','#a94a49',eye(41,61,6.500)+eye(75,61,6.500)+lines('M27 42L48 51M89 42L68 51',7)+lines('M43 85Q58 76 73 85'))],
+ luck:['Good luck',`<path d="M60 62Q64 90 80 108" fill="none" stroke="#4d7a37" stroke-width="7" stroke-linecap="round"/><g fill="#74a653"><path d="M58 56C34 56 20 44 28 28C34 18 46 20 50 28C62 30 64 44 58 56Z"/><path d="M60 58C22 48 12 66 20 78C26 88 38 84 42 78C54 82 62 72 60 58Z"/></g><g fill="#5c8c40"><path d="M62 56C56 34 66 18 82 22C94 26 92 38 86 44C90 56 76 62 62 56Z"/><path d="M62 60C82 50 102 58 100 74C98 86 86 86 80 80C70 86 58 76 62 60Z"/></g>`]};
+const rSvg=k=>`<svg viewBox="0 0 120 120" aria-hidden="true"><g filter="url(#fink)">${REACT[k][1]}</g></svg>`;
+$('#rx').insertAdjacentHTML('afterbegin',Object.keys(REACT).map(k=>`<button type="button" data-r="${k}" aria-label="${REACT[k][0]}" title="${REACT[k][0]}">${rSvg(k)}</button>`).join(''));
+/* a chat entry is [id, 0 for words or 1 for a reaction, the words or the reaction's name] */
+const okC=c=>Array.isArray(c)&&typeof c[0]==='string'&&c[0].length>0&&c[0].length<20&&typeof c[2]==='string'&&(c[1]===1?Object.hasOwn(REACT,c[2]):c[1]===0);
+const clean=t=>t.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,140);
+const chatFrom=o=>{const a=x=>Array.isArray(x)?x:[],log=a(o?.log).filter(e=>e&&okC(e.c)).slice(-60);return{log,out:a(o?.out).filter(okC).slice(-10),got:a(o?.got).filter(x=>typeof x==='string').slice(-40),un:!!(o&&o.un),met:log.length>0}};
+const chatOpen=()=>!$('#chat').hidden;
+function pop(p,k){const w=p===mine()?$('#sYou'):$('#sThem'),a=w.querySelector('.av'),e=document.createElement('div');w.querySelector('.rp')?.remove();e.className='rp';e.innerHTML=rSvg(k);e.style.left=a.offsetLeft+a.offsetWidth/2+'px';e.style.top=a.offsetTop+'px';w.append(e);setTimeout(()=>e.remove(),2600)}
+function logUI(){const l=$('#log');l.replaceChildren(...O.log.map(({m,c})=>{const e=document.createElement('div');if(m)e.className='m';if(c[1]){e.innerHTML=rSvg(c[2]);e.setAttribute('role','img');e.setAttribute('aria-label',REACT[c[2]][0])}else e.textContent=c[2];return e}));l.scrollTop=l.scrollHeight}
+function addChat(m,c){O.log=[...O.log,{m,c}].slice(-60);if(chatOpen())logUI()}
+function sendChat(k,x){if(!O.R||!O.ready||O.seat==null||!x)return;const c=[Math.random().toString(36).slice(2,10),k,x];
+ O.out=[...O.out,c].slice(-10);while(TE.encode(JSON.stringify(O.out)).length>2200)O.out.shift(); /* the relay message has a size limit */
+ addChat(1,c);if(k)pop(O.seat,x);pub()}
+function hearChat(ps){if(O.seat==null)return;const p=ps.find(p=>p.presence.seat===1-O.seat);if(!p)return;O.met=true;let r=null,un=false,any=false;
+ for(const c of(Array.isArray(p.presence.c)?p.presence.c:[]).slice(-10)){if(!okC(c)||O.got.includes(c[0]))continue;const x=c[1]?c[2]:clean(c[2]);O.got=[...O.got,c[0]].slice(-40);if(!x)continue;
+  any=true;addChat(0,[c[0],c[1],x]);if(c[1])r=x;if(!c[1]||document.hidden||!O.heard)un=true}
+ if(r&&O.heard)pop(1-O.seat,r);O.heard=true;if(any){if(un&&!chatOpen())O.un=true;pub();chatUI()}}
+function chatUI(){const ok=!!O.R&&O.seat!=null&&O.met,b=$('#chatBtn');if(!ok&&chatOpen())showChat(false);b.hidden=!ok;b.classList.toggle('new',ok&&O.un);b.setAttribute('aria-label',O.un?'Chat, new message':'Chat');
+ if(ok)$('#say').placeholder='Write to '+(O.names[1-O.seat]||'your friend')}
+/* on a computer it opens on the grass under the board, on a phone over the sky, so the pits stay in reach */
+function placeChat(){if(!chatOpen())return;const c=$('#chat').style,f=$('.field').getBoundingClientRect(),y=f.top+scrollY,b=f.bottom+scrollY+2;c.cssText='';
+ if(matchMedia('(max-width:560px),(max-width:700px) and (min-height:481px)').matches){c.top=c.left=c.right='8px';c.width='auto';c.maxHeight=Math.max(180,y-12)+'px'}
+ else if(innerHeight<481){c.top=c.left='8px';c.maxHeight='162px'}
+ else{c.right=Math.max(12,document.documentElement.clientWidth-f.right)+'px';const h=innerHeight-b-12;c.top=(h<200?innerHeight-212:b)+'px';c.maxHeight=Math.min(300,Math.max(200,h))+'px'}
+ $('#log').scrollTop=1e6}
+function showChat(on){$('#chat').hidden=!on;$('#chatBtn').setAttribute('aria-expanded',on);if(!on)return;setHow(false);if(O.un){O.un=false;pub()}logUI();chatUI();placeChat();if(matchMedia('(pointer:fine)').matches)$('#say').focus({preventScroll:true})}
+const shutChat=()=>{showChat(false);$('#chatBtn').focus({preventScroll:true})};
 
 /* ---------- setup panel ---------- */
 const KIND=[['cpu','pip','Computer','Play the computer'],['online','robin','Online','Play online'],['friend','acorn','Pass & Play','Pass & Play']];
@@ -965,6 +1030,11 @@ $('#howX').onclick=()=>{setHow(false);howBtn.focus({preventScroll:true})};
 howBtn.onclick=e=>{e.stopPropagation();setHow(howPop.hidden)};
 document.addEventListener('click',e=>{if(!howPop.hidden&&!howPop.contains(e.target))setHow(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setHow(false);ask(false)}});
+$('#chatBtn').onclick=()=>showChat(true);$('#chatX').onclick=shutChat;
+$('#rx').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)sendChat(1,b.dataset.r)});
+$('#chat').addEventListener('submit',e=>{e.preventDefault();const i=$('#say'),t=clean(i.value);if(!t)return;sendChat(0,t);i.value='';i.focus({preventScroll:true})});
+$('#chat').addEventListener('keydown',e=>{if(e.key==='Escape')shutChat()});
+addEventListener('resize',placeChat);
 let pend=null;const confirmRestart=(t,f)=>{pend=f;$('#confT').textContent=t;$('#confS').hidden=!onl();ask(true)};
 const LBL={mode:{c:'Capture rules',a:'Avalanche rules'},seeds:{classic:'standard seeds',random:'random seeds'}};
 function applyLive(k,v){S.sel[k]=v;savePrefs();ask(false);
@@ -1003,7 +1073,7 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 /* ---------- keep up to date: browsers hold on to a saved copy, so ask the site and reload if ours is older ---------- */
 if(!window.claude&&/^https?:$/.test(location.protocol)){
- const canReload=()=>S&&!busy&&!O.joining&&!$('#code').value&&(onl()||S.over||!S.hist.length);
+ const canReload=()=>S&&!busy&&!O.joining&&!$('#code').value&&!$('#say').value&&(onl()||S.over||!S.hist.length);
  const checkNew=async()=>{try{
   const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified');
   if(!lm||!(Date.parse(lm)>Date.parse(document.lastModified)+1000)||!canReload())return;
