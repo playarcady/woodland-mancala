@@ -119,6 +119,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .setup:focus{outline:none}
 .setup::backdrop{background:rgba(22,20,8,.42)}
 .setup[open]{animation:capin .22s ease-out}
+.setup.menu{width:min(440px,calc(100vw - 24px))}
 .setup p{margin:0}
 .ask{width:min(350px,calc(100vw - 32px));padding:22px 20px 24px}.ask h2{font:400 24px/1.2 Macondo,Georgia,serif;margin:0;text-wrap:balance}.ask p{margin-top:6px}.ask div{display:flex;justify-content:center;gap:10px;margin-top:18px}
 .suh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 -14px 10px}
@@ -134,7 +135,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pic i{font-size:15px;line-height:1.25;opacity:.93}.pic small{font-size:13px;line-height:1.25;opacity:.8}
 .pic[aria-pressed=false]{opacity:.74}.pic[aria-pressed=false]:hover{opacity:.9}
 .pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before,.plank .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#c3d6a4,#6f8e50 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
-#kinds{padding:8px 0;gap:36px}#kinds .pic{padding:4px 0 6px}#kinds .pic svg{max-width:136px;margin-bottom:6px}#kinds .pic b{font-size:21px}
+#kinds{padding:6px 0 4px;gap:20px}#kinds .pic{padding:4px 0 6px}#kinds .pic svg{width:86%;max-width:112px;margin-bottom:8px}#kinds .pic b{font-size:21px}
 .pic.sm{flex:none;width:50px;min-height:62px;padding:2px 0}.pic.sm svg{width:48px}
 .pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
 .pl label,.fm>span{font:italic 500 16px/1.2 'Alegreya Sans',sans-serif;opacity:.78}
@@ -152,7 +153,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .inv .noinv{display:none}.inv .join .btn{min-width:170px}
 #o-code{display:block;font:400 32px/1.1 Macondo,Georgia,serif;margin-bottom:10px}
 #o-who{margin-top:12px;text-wrap:balance}#o-stat{margin-top:10px}
-@media(max-width:560px){.setup{padding:12px 16px 18px}.suh{margin:0 -8px 6px}.pics{gap:4px 6px}.pic b{font-size:17px}#kinds{gap:20px}#kinds .pic b{font-size:18px}
+@media(max-width:560px){.setup{padding:12px 16px 18px}.suh{margin:0 -8px 6px}.pics{gap:4px 6px}.pic b{font-size:17px}#kinds{gap:14px}#kinds .pic b{font-size:18px}
  .pl{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.pl label{grid-column:1/3}.pl.solo label{grid-column:auto}}
 .pl.solo{grid-template-columns:5.2em auto;gap:10px;justify-content:start}
 
@@ -273,7 +274,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .plank .seg button,.plank .acts .btn{min-height:40px;font-size:17px;padding:0 6px}.plank .seg,.plank .acts{padding:0 5px}
  .orb{transform:translateX(-127px)}.who.them{align-self:center;padding-top:0;--w:min(100cqw,78px)}
  .q{margin-bottom:3px}.who .av{max-width:78px}.nm b{font-size:18px}.setup{padding-top:4px;padding-bottom:12px;max-height:calc(100dvh - 8px)}
- .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:120px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
+ .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:104px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
 /* online chat: the speech bubble at the top opens and closes it */
 #chatBtn{position:relative}
 #chatBtn::after{content:"";position:absolute;top:9px;right:8px;width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#c4515f 70%);opacity:0;transition:opacity .6s}#chatBtn.new::after{opacity:1}
@@ -987,12 +988,12 @@ const shutChat=()=>{showChat(false);$('#chatBtn').focus({preventScroll:true})};
 /* ---------- setup panel ---------- */
 const KIND=[['cpu','Computer','Play the computer'],['online','Online','Play online'],['friend','Pass & Play','Pass & Play']];
 /* New game pictures: each shows who is playing and on how many screens */
-const kindPic=v=>{const at=(id,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${(ART[id]||'').replace(SH,'')}</g>`,me=S.g.me,W='#9a6537',G='#d3e2b6',sh=(x,rx)=>`<ellipse cx="${x}" cy="109" rx="${rx}" ry="4" fill="#13240c" opacity=".25"/>`;
- const phone=(x,r,id)=>`<g transform="rotate(${r} ${x+29} 60)"><rect x="${x}" y="13" width="58" height="92" rx="11" fill="${W}"/><rect x="${x+6}" y="20" width="46" height="73" rx="5" fill="${G}"/><circle cx="${x+29}" cy="99" r="2.6" fill="#5b3617"/>${at(id,x-1,28,.5)}</g>`;
- const [sha,art]=v==='cpu'?[sh(36,26)+sh(114,50),`<rect x="66" y="14" width="96" height="76" rx="9" fill="${W}"/><rect x="73" y="21" width="82" height="61" rx="4" fill="${G}"/><path d="M62 90H166L170 104Q170 107 166 107H62Q58 107 58 104Z" fill="#7d4f28"/>${at('pip',83,20,.52)}${at(me,0,38,.6)}`]
- :v==='online'?[sh(35,26)+sh(137,26),phone(6,-5,me)+phone(108,5,'robin')]
- :[sh(86,78),`${at(me,-3,36,.61)}${at('acorn',101,36,.61)}<rect x="53" y="70" width="66" height="38" rx="9" fill="${W}"/><rect x="60" y="76" width="52" height="26" rx="4" fill="${G}"/>`+[70,81,92,103].map(x=>`<circle cx="${x-.5}" cy="84" r="3.6" fill="#5b3617"/><circle cx="${x-.5}" cy="94" r="3.6" fill="#5b3617"/>`).join('')];
- return`<svg viewBox="0 0 172 116" aria-hidden="true">${sha}<g filter="url(#fink)">${art}</g>${v==='friend'?'<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M66 28Q86 12 106 27M106 17V28H95"/><path d="M106 43Q86 58 66 44M66 54V43H77"/></g>':v==='online'?[['#c4666b',73,42],['#d6a75f',86,33],['#7d92b8',99,42]].map(([c,x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="4.5" fill="${c}" stroke="#33210f" stroke-width="1.8"/>`).join(''):''}</svg>`};
+const kindPic=v=>{const at=(id,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${(ART[id]||'').replace(SH,'')}</g>`,me=S.g.me,W='#9a6537',G='#d3e2b6',D='#4a2c12',sh=(x,rx)=>`<ellipse cx="${x}" cy="111" rx="${rx}" ry="3.6" fill="#13240c" opacity=".25"/>`;
+ const phone=(x,id)=>`<rect x="${x}" y="36" width="54" height="74" rx="9" fill="${W}"/><rect x="${x+6}" y="42" width="42" height="62" rx="4" fill="${G}"/>${at(id,x+2.4,50,.41)}`;
+ const [sha,art,top]=v==='cpu'?[sh(33,24)+sh(100,24),`<path d="M94 82H106V100H94Z" fill="#7d4f28"/><rect x="80" y="98" width="40" height="11" rx="5" fill="${W}"/><rect x="62" y="20" width="76" height="64" rx="9" fill="${W}"/><rect x="69" y="27" width="62" height="50" rx="4" fill="${G}"/>${at(me,-4,41,.6)}`,`<g stroke="${D}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M90 42V48M110 42V48"/><path d="M88 58Q100 69 112 58" stroke-width="4.4"/></g>`]
+ :v==='online'?[sh(35,25)+sh(105,25),phone(8,me)+phone(78,'robin'),'<g fill="none" style="stroke:light-dark(#4f7d3a,#a9cf7e)" stroke-width="4.4" stroke-linecap="round"><path d="M52 15Q70 1 88 15"/><path d="M60 23Q70 15 80 23"/></g><circle cx="70" cy="30.5" r="3" style="fill:light-dark(#4f7d3a,#a9cf7e)"/>']
+ :[sh(70,60),`${at(me,-6,30,.68)}${at('acorn',65,30,.68)}<rect x="44" y="82" width="46" height="29" rx="6.5" fill="${W}"/><rect x="49" y="87" width="36" height="19" rx="3" fill="${G}"/>`+[58,67,76].map(x=>`<circle cx="${x}" cy="92.5" r="2.9" fill="${D}"/><circle cx="${x}" cy="100.5" r="2.9" fill="${D}"/>`).join(''),''];
+ return`<svg viewBox="0 0 140 116" aria-hidden="true">${sha}<g filter="url(#fink)">${art}</g>${top}</svg>`};
 let kind=null; /* what was picked in the open window; null shows just the three choices */
 const bot1=()=>ch(S.g.opp).lv?S.g.opp:CH.some(c=>c.lv&&c.id===prefs.bot)?prefs.bot:'pip';
 const pic=(v,art,name,on,sub='',rec='')=>`<button class="pic" type="button" data-v="${v}"${on==null?'':` aria-pressed="${on}"`}>${svg(art)}<b>${name}</b>${sub?`<i>${sub}</i>`:''}${rec?`<small>${rec}</small>`:''}</button>`;
@@ -1002,7 +1003,7 @@ function sui(){if(!S)return;const s=S.sel,c=kind==='cpu',f=kind==='friend',o=kin
  $('#setup').classList.toggle('inv',!!O.inv);
  $('#suT').textContent=O.inv?'Your friend invited you!':kind?KIND.find(k=>k[0]===kind)[2]:'New game';
  $('#suBack').hidden=!kind||!!O.inv;
- $('#kinds').hidden=!!kind;$('#kinds').innerHTML=KIND.map(([v,n])=>`<button class="pic" type="button" data-v="${v}">${kindPic(v)}<b>${n}</b></button>`).join('');
+ $('#setup').classList.toggle('menu',!kind);$('#kinds').hidden=!!kind;$('#kinds').innerHTML=KIND.map(([v,n])=>`<button class="pic" type="button" data-v="${v}">${kindPic(v)}<b>${n}</b></button>`).join('');
  $('#oppChips').hidden=!c;$('#oppChips').innerHTML=CH.filter(x=>x.lv).map(x=>pic(x.id,x.art,x.name,s.opp===x.id,x.level,recOf(x.id)?recTxt(recOf(x.id)):'')).join('');
  $('#p1').hidden=!kind;$('#p1').classList.toggle('solo',c);$('#nick').hidden=c; /* no name needed against the computer */
  $('#p1L').textContent=f?'Player 1':'You';$('#nick').placeholder=f?'Name':'Your name';
