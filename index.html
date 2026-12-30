@@ -1,10 +1,12 @@
 <!DOCTYPE html>
+<!-- Copyright (c) 2026 Woodland Mancala. All rights reserved. Not open source: do not copy, host, change or republish. See LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Woodland Mancala</title>
 <meta name="description" content="Play mancala in the woods: against the computer, on one screen, or online with a friend.">
+<meta name="copyright" content="© 2026 Woodland Mancala. All rights reserved."><link rel="license" href="https://github.com/woodlandmancala/woodlandmancala.github.io/blob/main/LICENSE"><link rel="canonical" href="https://woodlandmancala.github.io/">
 <meta property="og:title" content="Woodland Mancala">
 <meta property="og:description" content="Play mancala in the woods with a friend.">
 <meta property="og:type" content="website">
@@ -18,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Macondo&family=Alegreya+Sans:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
 <style>
+/* Copyright (c) 2026 Woodland Mancala. All rights reserved. Not open source: do not copy, host, change or republish. See LICENSE. */
 :root{--vh:1vh;color-scheme:light dark;
 --sky1:light-dark(#a9cad3,#101834);--sky2:light-dark(#efe1c3,#2e3158);--orb:light-dark(#fff3c4,#f3efd9);
 --hill:light-dark(#b3c59d,#24393f);--far0:light-dark(#a3bb95,#20363b);--far:light-dark(#8eab82,#1b3134);--mid:light-dark(#4b6c43,#12251f);--trunk:light-dark(#6b4a2e,#231812);
@@ -154,6 +157,8 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}#quick[aria-pressed=true] path{fill:currentColor}
 .corner .ib svg{width:24px;height:24px}
 @media(max-width:560px){.corner{margin-left:-8px}.corner .ib{min-width:40px;padding:0 8px}} /* lines up with the title, and stays off the sun */
+/* shown instead of the game anywhere but its own address */
+.away{position:relative;z-index:2;text-align:center;padding:0 20px}.away h2{font:400 32px/1.15 Macondo,Georgia,serif;margin:0 0 16px;color:#f6ecd2}.away a{display:inline-flex;text-decoration:none}.away p{color:#f1e8cf;margin:18px 0 0}
 .bar{justify-content:center;text-align:center;gap:6px}
 .bar .msg{flex-basis:100%}
 .plank{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;padding:2px 10px;border-radius:14px;
@@ -437,7 +442,15 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </form>
 
 <script>
+/* Copyright (c) 2026 Woodland Mancala. All rights reserved. Not open source: do not copy, host, change or republish. See LICENSE. */
 {
+/* the game runs only at its own address (and on this computer, for testing) */
+const HOME='woodlandmancala.github.io',LOCAL=/^(localhost|127\.0\.0\.1|\w+\.localhost)$/;
+const ours=()=>{const h=location.hostname.toLowerCase().replace(/\.$/,'');if(LOCAL.test(h))return true;if(h!==HOME||location.protocol!=='https:')return false;
+ try{return top===self||top.location.hostname===h}catch(e){return false}}; /* and not inside someone else's page */
+const away=()=>{document.querySelectorAll('main,.corner,.pop,.chat,.setup,dialog').forEach(e=>e.remove());if(document.querySelector('.away'))return;
+ const d=document.createElement('div');d.className='away';d.innerHTML=`<h2>Play the real Woodland Mancala</h2><a class="btn main" href="https://${HOME}/" target="_top">${HOME}</a><p>This page isn’t allowed to show the game.</p>`;document.body.append(d)};
+if(!ours()){away();throw new Error('Woodland Mancala runs only at https://'+HOME+'/')}
 const $=s=>document.querySelector(s);
 const COL=['#a5565b','#c69a58','#6d7ea0','#7c9462','#86739a','#ddd3bf'];
 const SHP=['52% 48% 56% 44% / 47% 56% 44% 53%','45% 55% 48% 52% / 55% 45% 55% 45%','58% 42% 50% 50% / 50% 58% 42% 50%','50% 50% 44% 56% / 42% 52% 48% 58%','47% 53% 60% 40% / 52% 44% 56% 48%','55% 45% 46% 54% / 46% 54% 50% 50%','50%'];
@@ -721,7 +734,7 @@ const recOf=k=>k&&REC[k]&&typeof REC[k]==='object'?REC[k]:null;
 const recTxt=r=>{if(!r)return'';return r.w+r.l+r.d?`won ${r.w}, lost ${r.l}`:''};
 function tally(res){const k=recKey(),gk=onl()?O.g&&O.g.id:S.key;if(!k||!gk||REC._seen.includes(gk))return;
  const r=REC[k]=recOf(k)||{w:0,l:0,d:0};r[flip()?{w:'l',l:'w',d:'d'}[res]:res]++;REC._seen=[...REC._seen,gk].slice(-60);store('record',REC)}
-function newGame(st){gid++;again=false;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;if(ch(S.sel.opp).lv)prefs.bot=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
+function newGame(st){if(!ours())return away();gid++;again=false;busy=false;if(S.sel.opp!=='online'){prefs.last=S.sel.opp;if(ch(S.sel.opp).lv)prefs.bot=S.sel.opp;savePrefs()}S.key=Math.random().toString(36).slice(2,10);
  if(S.sel.opp!=='online'&&(O.R||O.joining||O.back)){O.back=false;leaveRoom()}
  S.g={...S.sel};S.hist=[];S.over=false;$('#end').classList.remove('on');ask(false);
  if(onl()){if(O.R&&O.seat!=null)return newOnline(st);O.g=null;const sg=O.back&&store('online')?.g,ok=okG(sg);if(ok){S.g.mode=sg.mode;S.g.seeds=sg.seeds==='random'?'random':'classic'}S.pits=pitsFrom(ok?sg.b:startCounts('classic'));S.turn=0;say('');render();turnMsg();return}
@@ -729,6 +742,7 @@ function newGame(st){gid++;again=false;busy=false;if(S.sel.opp!=='online'){prefs
 
 let again=false; /* the player to move got there by ending in their store */
 async function run(p){
+ if(!LOCAL.test(location.hostname)&&location.origin!=='https://'+HOME)return away();
  const my=gid,who=S.turn;busy=true;if(!onl())S.hist.push({pits:clone(S.pits),turn:S.turn});
  const sp0=S.quick||reduce?.4:1,sp1=S.quick||reduce?.22:.28,g=sow(S.pits,p,S.g.mode);let r,capN=0,sc=0,sp=sp0;
  while(!(r=g.next()).done){const e=r.value;let d=170;
@@ -803,6 +817,7 @@ function relay(url,topic,onUp,onMsg){let ws=null,up=false,done=false,t=0,back=15
   check:force=>{if(done||!ws)return;const now=Date.now();if(force||(up?ask>last&&now-ask>15000:now-last>20000)){back=1500;clearTimeout(t);open()}},
   close:()=>{done=true;clearTimeout(t);kill()}}}
 async function relayRoom(name){
+ if(!ours())name=location.host+'/'+name; /* a copy can never reach the real rooms */
  const base=await crypto.subtle.importKey('raw',TE.encode(name),'PBKDF2',false,['deriveBits']);
  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:TE.encode('woodland-mancala'),iterations:150000},base,384));
  const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
@@ -866,6 +881,7 @@ function sync(){
  if(best.seq===O.g.seq+1&&L&&Number.isInteger(L.p)&&L.s===S.turn&&own(L.p,L.s)&&S.pits[L.p].length){const r=sim(counts(),L.p,S.g.mode);if(r.b.join()===best.b.join()&&r.next===best.turn){O.g=best;pub();run(L.p);return}}
  adopt(best);pub()}
 async function joinRoom(code,creator){
+ if(!ours())return away();
  code=normCode(code);if(!roomApi||O.joining)return;if(!code){O.err='Type the room code your friend sent you.';sui();return}
  O.joining=true;O.inv=false;kind='online';O.err='';$('#code').value='';if(S.sel.opp!=='online'){S.sel.opp='online'}
  if(O.R)await leaveRoom();
