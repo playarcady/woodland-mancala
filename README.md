@@ -16,8 +16,4 @@ You can play by Capture or Avalanche rules, and start with four pebbles in every
 
 It runs in the browser, on a phone or a computer. There's nothing to install and no account to make.
 
-## About the code
-
-The code is here to look at, but it isn't open source, so please don't reuse or republish it. If there's something you'd like to use, [open an issue](https://github.com/playarcady/woodland-mancala/issues) and ask. The details are in the [license](LICENSE).
-
 Made by [cadyngo](https://github.com/cadyngo). © 2026, all rights reserved.
