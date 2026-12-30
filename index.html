@@ -28,7 +28,7 @@
 --grass1:light-dark(#95ad69,#223e2b);--grass2:light-dark(#5b7542,#172e20);--blade:light-dark(#3f7030,#1d4128);--blade2:light-dark(#9cc860,#4f8152);--blade0:light-dark(#2b5121,#12301c);--blade3:light-dark(#6c9c44,#2d5a36);
 --wall:light-dark(#f1e3c3,#8c8270);--wallsh:light-dark(#d9c49d,#6a604f);--thatch:light-dark(#c38f45,#6e5430);--thatchsh:light-dark(#9a6c2e,#4c3a22);
 --win:light-dark(#fbe7a6,#ffc85a);--path:light-dark(#dcc394,#4b4a3a);--smoke:light-dark(#ffffff,#9aa0b8);
---ink:#2a2116;--paper:light-dark(#fbf3e2,#262d24);--pink:light-dark(#2a2116,#f1ead8);--line:light-dark(rgba(90,60,30,.2),rgba(240,230,200,.16));
+--ink:#2a2116;--paper:light-dark(#e9dcbf,#262d24);--pink:light-dark(#2a2116,#f1ead8);--line:light-dark(rgba(90,60,30,.2),rgba(240,230,200,.16));
 --gold:#ffc94d;--berry:#e0566a;--wood:#6a411f;
 --crescent:0;--stars:0;--rays:.2;--flies:0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--crescent:1;--stars:1;--rays:0;--flies:1}
@@ -94,8 +94,8 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .card th{font:400 16px/1.2 Macondo,Georgia,serif;max-width:7.5em;overflow-wrap:anywhere;vertical-align:bottom}
 .card td{font:400 24px/1.1 Macondo,Georgia,serif;white-space:nowrap}
 .card td small{font:500 13px/1 "Alegreya Sans",system-ui,sans-serif}
-.card .mw .t,.card .tw .m{opacity:.6}
-.card .m{color:light-dark(#8a5a0c,#f0cd84)}.card .t{color:light-dark(#97324a,#f2a9b6)}
+.card .mw .t,.card .tw .m{opacity:.85}
+.card .m{color:light-dark(#6b4204,#f0cd84)}.card .t{color:light-dark(#82203a,#f2a9b6)}
 .card .btn{min-height:34px;padding:0 14px;font-size:17px}
 @media(max-width:700px){.card{padding:5px 12px 7px}.card h2{font-size:19px}.card table{margin:0 auto 4px}.card th{font-size:14px}.card td{font-size:21px}.card td small{font-size:12px}}
 
@@ -129,7 +129,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pic svg{width:100%;max-width:78px;height:auto;transition:transform .15s}
 .pic:hover svg{transform:translateY(-3px)}
 .pic b{font:400 19px/1.15 Macondo,Georgia,serif;display:flex;align-items:center;gap:5px}
-.pic i{font-size:15px;line-height:1.25;opacity:.8}.pic small{font-size:13px;line-height:1.25;opacity:.8}
+.pic i{font-size:15px;line-height:1.25;opacity:.93}.pic small{font-size:13px;line-height:1.25;opacity:.8}
 .pic[aria-pressed=false]{opacity:.74}.pic[aria-pressed=false]:hover{opacity:.9}
 .pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before,.plank .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#c3d6a4,#6f8e50 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
 #kinds{padding:4px 0 8px}#kinds .pic svg{max-width:104px}#kinds .pic b{font-size:21px}
@@ -137,7 +137,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
 .pl label,.fm>span{font:italic 500 16px/1.2 'Alegreya Sans',sans-serif;opacity:.78}
 .pl .pics{gap:2px}
-.setup input{font:inherit;font-size:16px;min-height:44px;width:100%;min-width:0;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fffdf6,#1b241b);color:var(--pink)}
+.setup input{font:inherit;font-size:16px;min-height:44px;width:100%;min-width:0;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#f4ead3,#1b241b);color:var(--pink)}
 .fm{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;text-align:left;margin-top:8px}
 .setup .seg{background:none;box-shadow:none;padding:0;gap:0 6px}
 .setup .seg button{color:inherit;background:none;box-shadow:none;font:400 19px/1.1 Macondo,Georgia,serif;padding:0 10px 0 0;opacity:.72;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere;text-align:left}
@@ -146,7 +146,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .link{border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;opacity:.7;cursor:pointer;min-height:40px;padding:0 10px}.link:hover{opacity:1}
 #onlineRow{margin-top:18px}
 #onlineRow .btn{justify-content:center;min-height:46px}
-.join{display:flex;gap:8px;justify-content:center}.setup .or{margin:9px 0 8px;font-style:italic;line-height:1.2;opacity:.65}.join input{max-width:220px}
+.join{display:flex;gap:8px;justify-content:center}.setup .or{margin:9px 0 8px;font-style:italic;line-height:1.2;opacity:.72}.join input{max-width:220px}
 .inv .noinv{display:none}.inv .join .btn{min-width:170px}
 #o-code{display:block;font:400 32px/1.1 Macondo,Georgia,serif;margin-bottom:10px}
 #o-who{margin-top:12px;text-wrap:balance}#o-stat{margin-top:10px}
@@ -288,7 +288,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #log>*{position:relative;flex:none;max-width:88%;padding-left:41px;align-self:flex-start}#log>.m{align-self:flex-end;padding:0 41px 0 0}
 #log>.f+*{margin-top:7px}#log>.f{min-height:32px;display:flex;flex-direction:column;justify-content:flex-end}
 #log i{position:absolute;left:0;bottom:-2px}#log .m i{left:auto;right:0}#log i svg{display:block;width:34px;height:34px}
-#log span{display:block;position:relative;width:fit-content;padding:4px 11px 5px;border-radius:14px 15px 14px 13px;background:var(--b);overflow-wrap:anywhere;--b:light-dark(#f0d3d3,#54363b)}#log .m span{margin-left:auto;--b:light-dark(#f1dfb2,#51452a)}
+#log span{display:block;position:relative;width:fit-content;padding:4px 11px 5px;border-radius:14px 15px 14px 13px;background:var(--b);overflow-wrap:anywhere;--b:light-dark(#e6bfbb,#54363b)}#log .m span{margin-left:auto;--b:light-dark(#d9c08a,#51452a)}
 #log .f span::before{content:"";position:absolute;bottom:9px;right:calc(100% - 1px);width:8px;height:11px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 45%)}#log .m.f span::before{right:auto;left:calc(100% - 1px);clip-path:polygon(0 0,0 100%,100% 45%)}
 #log span svg{display:block;width:24px;height:24px}
 .wr{display:flex;align-items:center;flex:none;margin:4px 0 0 4px}.wr input{flex:1;font:inherit;font-size:16px;min-height:40px;padding:0 2px;border:0;border-bottom:1.5px solid light-dark(rgba(90,60,30,.35),rgba(240,230,200,.3));border-radius:0;background:none;color:inherit}
@@ -479,25 +479,28 @@ const clump=(x,y,hh,w,R,fills)=>{let o='';const n=3+Math.floor(R()*4);for(let k=
 {
  const f=n=>n.toFixed(1);
  const wave=(amp,fr)=>{const p=[rnd()*6.3,rnd()*6.3,rnd()*6.3,rnd()*6.3];return x=>amp*(Math.sin(x*fr+p[0])*.5+Math.sin(x*fr*2.31+p[1])*.28+Math.sin(x*fr*4.7+p[2])*.14+Math.sin(x*fr*9.3+p[3])*.08)};
- /* jagged spruce: each side built separately so no tree is mirror-symmetric */
- const spruce=(x,y,h,w)=>{const n=6+Math.floor(rnd()*5),lean=(rnd()-.5)*h*.06,top=[x+lean,y-h];
-  const side=dir=>{const pts=[];for(let i=1;i<=n;i++){const t=i/n,yy=y-h+h*.95*t,ww=w*Math.pow(t,.85)*(.78+rnd()*.44);
-    pts.push([x+lean*(1-t)+dir*ww*.42,yy-h/n*.18]);pts.push([x+lean*(1-t)+dir*ww,yy+h/n*(.08+rnd()*.18)])}return pts};
-  const r=side(1),l=side(-1).reverse();
-  return`<path d="M${f(top[0])} ${f(top[1])} ${r.map(p=>'L'+f(p[0])+' '+f(p[1])).join(' ')} L${f(x+w*.18)} ${f(y+4)} L${f(x-w*.18)} ${f(y+4)} ${l.map(p=>'L'+f(p[0])+' '+f(p[1])).join(' ')}Z"/>`};
- /* rounded leafy tree from a lumpy cluster of circles */
- const leafy=(x,y,h)=>{let d=`<rect x="${f(x-h*.035)}" y="${f(y-h*.45)}" width="${f(h*.07)}" height="${f(h*.45+4)}"/>`;const k=6+Math.floor(rnd()*5);
-  for(let i=0;i<k;i++){const a=rnd()*6.3,rr=h*(.14+rnd()*.14),dd=h*rnd()*.22;d+=`<circle cx="${f(x+Math.cos(a)*dd*1.2)}" cy="${f(y-h*.66+Math.sin(a)*dd*.9)}" r="${f(rr)}"/>`}return d};
+ /* trees draw from their own random numbers (R), the same on every load */
+ const mk=q=>()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R=mk(11);
+ /* soft fir: layers of boughs that sweep down and out, over a short trunk. Each side is built separately so no tree is mirror-symmetric */
+ const fir=(x,y,h,w,near)=>{const n=near?Math.round(5+R()*1.5):3+Math.floor(R()*2),lean=(R()-.5)*h*.05,b=y-h*.09,H=h*.91,at=t=>x+lean*(1-t),Q=(...p)=>'Q'+p.map(f).join(' ');
+  const lv=[0];for(let k=1;k<=n;k++)lv.push(lv[k-1]+.75+k*.16);const all=lv[n];for(let k=1;k<=n;k++)lv[k]/=all;
+  const side=d=>{const o=[];for(let k=1;k<=n;k++){const t0=lv[k-1],t1=lv[k],dy=(t1-t0)*H,tip=w*Math.pow(t1,.8)*(.88+R()*.24),yy=b-H+H*t1+dy*(R()-.5)*.22,inn=k<n?tip*(.42+R()*.1):w*.1;
+    o.push([at(t1)+d*tip,yy,at(t0)+d*(k>1?w*Math.pow(t0,.8)*.5:0)+d*tip*.18,yy-dy*.34,at(t1)+d*tip*.62,yy+dy*.1,at(t1)+d*inn,yy-dy*.12])}return o};
+  const r=side(1),l=side(-1),top=[x+lean,y-h],down='M'+f(top[0])+' '+f(top[1])+r.map(s=>Q(s[2],s[3],s[0],s[1])+Q(s[4],s[5],s[6],s[7])).join('');
+  let up=`L${f(l[n-1][6])} ${f(l[n-1][7])}`;for(let k=n-1;k>=0;k--){const s=l[k],e=k?l[k-1].slice(6):top;up+=Q(s[4],s[5],s[0],s[1])+Q(s[2],s[3],e[0],e[1])}
+  return`<path d="M${f(x-w*.075)} ${f(y+5)}L${f(x-w*.05)} ${f(b-h*.06)}H${f(x+w*.05)}L${f(x+w*.075)} ${f(y+5)}Z"${near?' style="fill:var(--trunk)"':''}/><path d="${down}${up}Z"/>`+
+   (near?`<path d="${down}${Q(x+w*.3,y-h*.4,...top)}Z" fill="#0b1f12" opacity=".16"/>`:'')};
  /* hills: uneven ridgeline */
  {const hw=wave(26,.006);let d='M0 420 ';for(let x=0;x<=1200;x+=20)d+=`L${x} ${f(252+hw(x))} `;$('#hill').setAttribute('d',d+'L1200 420Z')}
  /* tree line in two hazy layers, rising and falling in groves */
- const band=(base,hMin,hVar,step,leafChance,grove)=>{let o='';const g=wave(1,grove);for(let x=-20;x<1230;){const k=Math.max(0,.55+g(x)*.9),h=hMin+hVar*k*(.6+rnd()*.6);
-   if(k>.08||rnd()<.3)o+=rnd()<leafChance?leafy(x,base+rnd()*10,h*.8):spruce(x,base+rnd()*10,h,h*(.2+rnd()*.12));x+=step*(.4+rnd()*1.3)}return o};
+ const grove=(p=>x=>Math.sin(x+p[0])*.5+Math.sin(x*2.31+p[1])*.28+Math.sin(x*4.7+p[2])*.14+Math.sin(x*9.3+p[3])*.08);
+ const band=(base,hMin,hVar,step,fr)=>{let o='';const g=grove([R()*6.3,R()*6.3,R()*6.3,R()*6.3]);for(let x=-20;x<1230;){const k=Math.max(0,.55+g(x*fr)*.9),h=Math.min(hMin+hVar*k*(.6+R()*.6),x>500&&x<730?66:999); /* clear of the sun */
+   if(k>.08||R()<.3){const yy=base+R()*9;o+=fir(x,yy,h,h*(.19+R()*.06))}x+=step*(.45+R()*1.2)}return o};
  let s='';for(let i=0;i<60;i++)s+=`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*220).toFixed(0)}" r="${(.6+rnd()*1.5).toFixed(1)}" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`;
  $('#stars').innerHTML=s;
- $('#far0').innerHTML=band(286,22,56,11,0,.011);
- $('#far').innerHTML=band(304,30,92,17,0,.008);
- $('#mid').innerHTML=`<g style="fill:var(--mid)"><g class="t0">${spruce(22,356,286,74)}</g>${spruce(104,346,156,50)+spruce(208,334,132,40)+spruce(1166,352,236,62)+spruce(392,322,70,22)}</g>`;
+ $('#far0').innerHTML=band(286,26,50,13,.011);
+ $('#far').innerHTML=band(304,36,80,21,.008);
+ $('#mid').innerHTML=`<g style="fill:var(--mid)"><g class="t0">${fir(20,356,282,72,1)}</g>${fir(112,346,166,46,1)+fir(206,336,112,33,1)+fir(1170,354,238,62,1)+fir(1090,338,104,31,1)}</g>`;
  s='';
  $('#fg').innerHTML=s;
  const sc=$('.scene');for(let i=0;i<10;i++){const m=document.createElement('i');m.className='fly';m.style.left=(rnd()*100)+'%';m.style.top=(30+rnd()*60)+'%';m.style.animationDelay=(-rnd()*11)+'s';sc.appendChild(m)}
