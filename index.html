@@ -264,14 +264,19 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cb:focus-visible,.chat button:focus-visible{outline:2px solid currentColor;outline-offset:-3px;border-radius:10px}
 .chat{position:absolute;z-index:12;display:flex;flex-direction:column;width:300px;padding:4px 6px 8px 8px;border-radius:12px;background:var(--paper);color:var(--pink);box-shadow:0 6px 20px rgba(0,0,0,.28);animation:capin .2s ease-out}
 .chat button{border:0;background:none;color:inherit;cursor:pointer;flex:none}
-.rx{display:flex;align-items:center;flex:none}.rx button{width:40px;height:44px;padding:7px 5px}.rx svg{display:block;width:30px;height:30px;transition:transform .15s}
+.rx{display:flex;align-items:center;flex:none;margin-right:2px}.chat:has(#log>*) .rx{border-bottom:1.5px solid light-dark(rgba(90,60,30,.16),rgba(240,230,200,.14))}.rx button{width:40px;height:44px;padding:7px 5px}.rx svg{display:block;width:30px;height:30px;transition:transform .15s}
 @media(hover:hover){.rx button:hover svg{transform:translateY(-2px)}}
 .rx #chatX{margin-left:auto;width:36px;padding:8px;opacity:.6}.rx #chatX:hover{opacity:1}.rx #chatX svg{width:20px;height:20px;transform:none}
-#log{scrollbar-width:thin;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:5px 6px 0;display:flex;flex-direction:column;gap:3px;font-size:16px;line-height:1.3}
+#log{scrollbar-width:thin;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 6px 3px;display:flex;flex-direction:column;gap:3px;font-size:16px;line-height:1.3}
 #log:empty{display:none}
-/* the writer's own animal starts each run of their messages */
-#log>*{position:relative;flex:none;max-width:90%;padding:3px 0 0 42px;overflow-wrap:anywhere;align-self:flex-start;color:light-dark(#97324a,#f2a9b6)}#log>.m{align-self:flex-end;padding:3px 42px 0 0;text-align:right;color:light-dark(#7d510a,#f0cd84)}
-#log>.f{min-height:30px}#log>.f~.f{margin-top:7px}#log svg{display:block;width:28px;height:28px}#log i{position:absolute;left:0;top:-7px}#log .m i{left:auto;right:0}#log i svg{width:37px;height:37px}
+/* the animal is the speaker; whatever it says, words or an emote, is in a bubble coming from it.
+   It stands by the last message of each run, so the newest one always shows who spoke */
+#log>*{position:relative;flex:none;max-width:88%;padding-left:46px;align-self:flex-start}#log>.m{align-self:flex-end;padding:0 46px 0 0}
+#log>.f+*{margin-top:7px}#log>.f{min-height:35px;display:flex;flex-direction:column;justify-content:flex-end}
+#log i{position:absolute;left:0;bottom:-3px}#log .m i{left:auto;right:0}#log i svg{display:block;width:40px;height:40px}
+#log span{display:block;position:relative;width:fit-content;padding:4px 11px 5px;border-radius:14px 15px 14px 13px;background:var(--b);overflow-wrap:anywhere;--b:light-dark(#f0d3d3,#54363b)}#log .m span{margin-left:auto;--b:light-dark(#f1dfb2,#51452a)}
+#log .f span::before{content:"";position:absolute;bottom:9px;right:calc(100% - 1px);width:8px;height:11px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 45%)}#log .m.f span::before{right:auto;left:calc(100% - 1px);clip-path:polygon(0 0,0 100%,100% 45%)}
+#log span svg{display:block;width:24px;height:24px}
 .wr{display:flex;align-items:center;flex:none;margin:4px 0 0 4px}.wr input{flex:1;font:inherit;font-size:16px;min-height:40px;padding:0 2px;border:0;border-bottom:1.5px solid light-dark(rgba(90,60,30,.35),rgba(240,230,200,.3));border-radius:0;background:none;color:inherit}
 .wr input:focus{outline:none;border-color:currentColor}.wr input::placeholder{color:inherit;opacity:.55;font-style:italic}
 .wr button{width:44px;height:44px;padding:11px;opacity:.75}.wr button:hover{opacity:1}.wr svg{display:block;width:22px;height:22px}
@@ -949,7 +954,7 @@ const clean=t=>t.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ')
 const chatFrom=o=>{const a=x=>Array.isArray(x)?x:[],log=a(o?.log).filter(e=>e&&okC(e.c)).slice(-60);return{log,out:a(o?.out).filter(okC).slice(-10),got:a(o?.got).filter(x=>typeof x==='string').slice(-40),un:!!(o&&o.un),met:log.length>0,pal:o&&o.pal&&typeof o.pal.name==='string'?{name:o.pal.name.slice(0,24),crit:CRIT.includes(o.pal.crit)?o.pal.crit:null}:null}};
 const chatOpen=()=>!$('#chat').hidden;
 function pop(p,k){const w=p===mine()?$('#sYou'):$('#sThem'),a=w.querySelector('.av'),e=document.createElement('div');w.querySelector('.rp')?.remove();e.className='rp';e.innerHTML=rSvg(k);e.style.left=a.offsetLeft+a.offsetWidth/2+'px';e.style.top=a.offsetTop+'px';w.append(e);setTimeout(()=>e.remove(),2600)}
-function logUI(){const l=$('#log');l.replaceChildren(...O.log.map(({m,c},i)=>{const e=document.createElement('div'),p=m?O.seat:1-O.seat,f=!i||O.log[i-1].m!==m;e.className=(m?'m':'')+(f?' f':'');if(c[1])e.innerHTML=rSvg(c[2]).replace('aria-hidden="true"',`role="img" aria-label="${REACT[c[2]][0]}"`);else e.textContent=c[2];if(f){const a=document.createElement('i');a.innerHTML=svg(av(p)).replace('aria-hidden="true"',`role="img"`);a.firstChild.setAttribute('aria-label',nm(p));e.prepend(a)}return e}));l.scrollTop=l.scrollHeight}
+function logUI(){const l=$('#log');l.replaceChildren(...O.log.map(({m,c},i)=>{const e=document.createElement('div'),w=document.createElement('span'),p=m?O.seat:1-O.seat,f=O.log[i+1]?.m!==m;e.className=(m?'m':'')+(f?' f':'');if(c[1])w.innerHTML=rSvg(c[2]).replace('aria-hidden="true"',`role="img" aria-label="${REACT[c[2]][0]}"`);else w.textContent=c[2];e.append(w);if(f){const a=document.createElement('i');a.innerHTML=svg(av(p)).replace('aria-hidden="true"',`role="img"`);a.firstChild.setAttribute('aria-label',nm(p));e.prepend(a)}return e}));l.scrollTop=l.scrollHeight}
 function addChat(m,c){O.log=[...O.log,{m,c}].slice(-60);if(chatOpen())logUI()}
 function sendChat(k,x){if(!O.R||!O.ready||O.seat==null||!x)return false;const c=[Math.random().toString(36).slice(2,10),k,x];
  O.out=[...O.out,c].slice(-10);while(TE.encode(JSON.stringify(O.out)).length>2200)O.out.shift(); /* the relay message has a size limit */
