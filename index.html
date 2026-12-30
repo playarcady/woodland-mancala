@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Woodland Mancala</title>
 <meta name="description" content="Play mancala in the woods: against the computer, on one screen, or online with a friend.">
-<meta name="copyright" content="© 2026 Woodland Mancala. All rights reserved."><link rel="license" href="https://github.com/woodlandmancala/woodlandmancala.github.io/blob/main/LICENSE"><link rel="canonical" href="https://woodlandmancala.github.io/">
+<meta name="copyright" content="© 2026 Woodland Mancala. All rights reserved."><link rel="license" href="https://github.com/playarcady/woodland-mancala/blob/main/LICENSE"><link rel="canonical" href="https://playarcady.github.io/woodland-mancala/">
 <meta property="og:title" content="Woodland Mancala">
 <meta property="og:description" content="Play mancala in the woods with a friend.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://woodlandmancala.github.io/">
-<meta property="og:image" content="https://woodlandmancala.github.io/preview.jpg">
+<meta property="og:url" content="https://playarcady.github.io/woodland-mancala/">
+<meta property="og:image" content="https://playarcady.github.io/woodland-mancala/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -462,12 +462,12 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* Copyright (c) 2026 Woodland Mancala. All rights reserved. Not open source: do not copy, host, change or republish. See LICENSE. */
 {
 /* the game runs only at its own address (and on this computer, for testing) */
-const HOME='woodlandmancala.github.io',LOCAL=/^(localhost|127\.0\.0\.1|\w+\.localhost)$/;
+const HOME='playarcady.github.io',PAGE=HOME+'/woodland-mancala/',LOCAL=/^(localhost|127\.0\.0\.1|\w+\.localhost)$/;
 const ours=()=>{const h=location.hostname.toLowerCase().replace(/\.$/,'');if(LOCAL.test(h))return true;if(h!==HOME||location.protocol!=='https:')return false;
  try{return top===self||top.location.hostname===h}catch(e){return false}}; /* and not inside someone else's page */
 const away=()=>{document.querySelectorAll('main,.corner,.pop,.chat,.setup,dialog').forEach(e=>e.remove());if(document.querySelector('.away'))return;
- const d=document.createElement('div');d.className='away';d.innerHTML=`<h2>Play the real Woodland Mancala</h2><a class="btn main" href="https://${HOME}/" target="_top">${HOME}</a><p>This page isn’t allowed to show the game.</p>`;document.body.append(d)};
-if(!ours()){away();throw new Error('Woodland Mancala runs only at https://'+HOME+'/')}
+ const d=document.createElement('div');d.className='away';d.innerHTML=`<h2>Play the real Woodland Mancala</h2><a class="btn main" href="https://${PAGE}" target="_top">${PAGE.slice(0,-1)}</a><p>This page isn’t allowed to show the game.</p>`;document.body.append(d)};
+if(!ours()){away();throw new Error('Woodland Mancala runs only at https://'+PAGE)}
 const $=s=>document.querySelector(s);
 const COL=['#a5565b','#c69a58','#6d7ea0','#7c9462','#86739a','#ddd3bf'];
 const SHP=['52% 48% 56% 44% / 47% 56% 44% 53%','45% 55% 48% 52% / 55% 45% 55% 45%','58% 42% 50% 50% / 50% 58% 42% 50%','50% 50% 44% 56% / 42% 52% 48% 58%','47% 53% 60% 40% / 52% 44% 56% 48%','55% 45% 46% 54% / 46% 54% 50% 50%','50%'];

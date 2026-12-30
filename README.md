@@ -1,6 +1,6 @@
 # Woodland Mancala
 
-Play it at **https://woodlandmancala.github.io/**
+Play it at **https://playarcady.github.io/woodland-mancala/**
 
 Made by [cadyngo](https://github.com/cadyngo). © 2026 cadyngo. All rights reserved.
 
