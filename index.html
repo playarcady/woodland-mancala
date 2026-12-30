@@ -213,10 +213,11 @@ main{--cw:clamp(72px,8.6vw,126px);max-width:calc(min(max(1220px,var(--vh)*113),m
 .nm small:empty{display:none}
 .nm small{font-weight:700;font-variant-numeric:lining-nums}.nm .lv{font-weight:500;font-style:italic;font-size:14.5px;color:#d9d2b4;margin-top:1px}
 .who.them{container-type:inline-size;--w:min(100cqw,132px)}
-/* over the character's own head (--hx, --hy), never wider than their column, growing upwards */
-.q{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 5px - var(--w)*var(--hy,.2));width:max-content;max-width:calc(100cqw + 4px);padding:5px 10px 6px;background:#f7eed8;color:#3a2412;
+/* over the character's own head (--hx, --hy), with room for it to grow and bob on its turn; never wider than their column, growing upwards */
+.q{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 14px - var(--w)*(var(--hy,.2)*1.1 - .05));width:max-content;max-width:calc(100cqw + 4px);padding:5px 10px 6px;background:#f7eed8;color:#3a2412;
  font-size:clamp(13px,1.5vw,15px);font-style:italic;font-weight:500;line-height:1.2;text-align:center;text-wrap:balance;border-radius:14px 16px 15px 13px;box-shadow:0 2px 5px rgba(30,20,5,.25)}
 .q::after{content:"";position:absolute;top:calc(100% - 1px);left:calc(50% + var(--w)*(var(--hx,.5) - .5));width:12px;height:8px;margin-left:-6px;background:inherit;clip-path:polygon(0 0,100% 0,45% 100%)}
+.who.won .q{margin-bottom:7px} /* the winner hops higher */
 .q:empty{display:none}
 /* board */
 .wrap{transform:none}
