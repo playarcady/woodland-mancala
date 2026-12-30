@@ -536,14 +536,11 @@ robin:SH+`<path d="M50 100 V109 M44 109.5 H54 M70 100 V109 M66 109.5 H76" fill="
 <ellipse cx="41" cy="64.5" rx="4.2" ry="2.6" fill="#f2a08a" opacity=".85"/><ellipse cx="78" cy="64.5" rx="4.2" ry="2.6" fill="#f2a08a" opacity=".85"/>
 <g transform="translate(59.5 87) rotate(-5)"><rect x="-18" y="-11.5" width="36" height="23" rx="2.5" fill="#fffaf0" stroke="#4a2f18" stroke-width="2"/><path d="M-17 -10 L0 3 L17 -10" fill="none" stroke="#b79f78" stroke-width="2" stroke-linejoin="round"/><circle cy="2.5" r="3.6" fill="#b4505a"/></g>
 <path d="M27 60 Q17 78 30 92 Q38 96 45 91 Q38 78 36 66Z" fill="#5e3d22"/><path d="M93 60 Q103 78 90 91 Q82 95 75 90 Q82 78 84 66Z" fill="#4d311a"/>`,
-rabbit:SH+`<ellipse cx="68" cy="88" rx="30" ry="21" fill="#f1e8da"/><path d="M68 67 A30 21 0 0 1 98 88 Q92 105 72 109 Q94 92 68 67Z" fill="#d8cab4"/>
-<circle cx="98" cy="92" r="7" fill="#fffaf2"/>
-<path d="M36 50 Q24 12 36 8 Q48 12 46 48Z" fill="#f4ecdf"/><path d="M37 44 Q30 18 36 14 Q42 18 42 44Z" fill="#f2b2b8"/>
-<path d="M50 48 Q58 12 70 14 Q74 22 57 52Z" fill="#e2d6c2"/><path d="M53 46 Q60 20 67 19 Q67 27 56 48Z" fill="#e9a2ab"/>
-<circle cx="44" cy="66" r="20" fill="#f6efe3"/><path d="M44 46 A20 20 0 0 1 64 66 Q58 82 44 86 Q60 70 44 46Z" fill="#e2d6c2"/>
-${eye(38,64,3.4)}<path d="M26 70 l5 -2 l0 5Z" fill="#e48a98"/>${blush(36,75)}
-<path d="M27 76 Q30 79 34 77" stroke="#7a5a4a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-<ellipse cx="54" cy="108" rx="10" ry="4" fill="#e2d6c2"/><ellipse cx="82" cy="108" rx="10" ry="4" fill="#d1c3ad"/>`,
+rabbit:SH+`<circle cx="85" cy="97" r="7.5" fill="#fffaf2"/><g transform="translate(44 45) rotate(-18)"><path d="M-6.38 4 C-12.75 -17.1 -8.5 -38 0 -38 C8.5 -38 12.75 -17.1 6.38 4Z" fill="#f6efe3"/><path d="M-2.72 0 C-7.22 -17.1 -4.25 -31.92 0 -31.92 C4.25 -31.92 7.22 -17.1 2.72 0Z" fill="#f2b2b8"/></g>
+<g><path d="M66 43 C68 24 76 17 84 20 C95 24 101 36 97 45 C94 49 88 47 87 41 C85 35 82 36 80 46Z" fill="#e2d6c2"/><path d="M88 26 C95 31 97 38 95 43 C92 43 91 38 88 33 C86 30 86 27 88 26Z" fill="#e9a2ab"/></g>
+<ellipse cx="60" cy="91" rx="23" ry="19" fill="#f1e8da"/><path d="M66 73 A23 19 0 0 1 83 91 Q81 107 64 110 Q78 94 66 73Z" fill="#d8cab4"/><ellipse cx="59" cy="95" rx="12" ry="12" fill="#fffaf2"/>
+<ellipse cx="60" cy="58" rx="26" ry="21.5" fill="#f6efe3"/><path d="M68 37.5 A26 21.5 0 0 1 66 79 Q84 60 68 37.5Z" fill="#e2d6c2"/>${eye(48,57,3.7)}${eye(70,57,3.7)}<path d="M55.6 61.6 Q59 60.4 62.4 61.6 Q60.8 65 59 65.4 Q57.2 65 55.6 61.6Z" fill="#e48a98"/><path d="M54 68 Q56.6 70.6 59 67.6 Q61.4 70.6 64 68" stroke="#7a5a4a" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="65" rx="4.6" ry="2.7" fill="#f2a08a" opacity=".8"/><ellipse cx="76" cy="65" rx="4.6" ry="2.7" fill="#f2a08a" opacity=".8"/>
+<ellipse cx="48" cy="108" rx="10" ry="4.6" fill="#f6efe3"/><ellipse cx="72" cy="108" rx="10" ry="4.6" fill="#e2d6c2"/>`,
 frog:SH+`<ellipse cx="60" cy="84" rx="36" ry="26" fill="#6fae4a"/><path d="M60 58 A36 26 0 0 1 96 84 Q90 104 64 110 Q92 90 60 58Z" fill="#558c38"/>
 <ellipse cx="60" cy="96" rx="20" ry="12" fill="#d8e8a8"/>
 <circle cx="42" cy="58" r="13" fill="#78b651"/><circle cx="78" cy="58" r="13" fill="#5f9a3e"/><circle cx="42" cy="57" r="8.5" fill="#fff"/><circle cx="78" cy="57" r="8.5" fill="#fff"/>${eye(43,58,4.5)}${eye(79,58,4.5)}
@@ -728,7 +725,7 @@ const slots=[...Array(14)].map((_,i)=>board.querySelector('.s'+i));
  new ResizeObserver(draw).observe(board)}
 
 /* whoever has more total wins wears a crown. Where it sits on each head: left %, top %, tilt, width % */
-const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],rabbit:[38,48,-7,28],frog:[50,42,0],ladybug:[25,54,-8,28],acorn:[48,29,-4],robin:[50,23,0]};
+const CROWN={pip:[50,20,0],tansy:[36,33,-6],bramble:[37,41,-16],owl:[50,21,0],rabbit:[49,34.5,-2,23],frog:[50,42,0],ladybug:[25,54,-8,28],acorn:[48,29,-4],robin:[50,23,0]};
 /* the very top of each bot's drawing, for the speech bubble: ears and antennae included */
 const TOP={pip:.13,tansy:.05,bramble:.31,owl:.05};
 function strip(el,p){const live=!onl()||!!O.g,a=av(p);
