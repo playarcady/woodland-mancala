@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Macondo&family=Alegreya+Sans:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<script>try{const t=JSON.parse(localStorage.getItem('wm-prefs')).theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Copyright (c) 2026 Woodland Mancala. All rights reserved. Not open source: do not copy, host, change or republish. See LICENSE. */
 :root{--vh:1vh;color-scheme:light dark;
@@ -62,10 +63,10 @@ font:400 clamp(22px,2.6vw,30px)/1 Macondo,Georgia,serif;text-shadow:0 1px 0 ligh
 .ib svg{width:20px;height:20px}
 .ib[aria-pressed=false]{color:#c9ab84}
 .ib:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.pop{position:absolute;top:calc(100% + 8px);right:calc(16px + var(--out));width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.pop h2{font:400 24px/1.1 Macondo,Georgia,serif;margin:0 0 8px}
+.pop{position:absolute;top:calc(100% + 8px);right:calc(16px + var(--out));width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow:auto;background:var(--paper);color:var(--pink);border-radius:12px;padding:12px 16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pop h2{font:400 28px/1.1 Macondo,Georgia,serif;margin:0 0 6px}
 .pop .x{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:10px;border:0;background:none;color:inherit;opacity:.65;cursor:pointer}.pop .x:hover{opacity:1}
-.pop p{margin:0 0 7px;font-size:16px;line-height:1.35}.pop h3{font:400 19px/1.1 Macondo,Georgia,serif;margin:9px 0 1px}.pop p:last-child{margin:0}.demo{display:block;width:100%;max-width:270px;margin:0 auto 9px}.demo text{font:italic 500 16px 'Alegreya Sans',sans-serif}
+.pop p{margin:0 0 6px;font-size:16px;line-height:1.35;text-wrap:pretty}.pop h3{font:400 23px/1.1 Macondo,Georgia,serif;color:light-dark(#3d6b2a,#b5d48c);margin:12px 0 2px}.pop p:last-child{margin:0}.demo{display:block;width:100%;max-width:270px;margin:0 auto 9px}.demo text{font:italic 500 16px 'Alegreya Sans',sans-serif}
 .eg{display:flex;align-items:center;gap:12px;margin:4px 0 0}.eg svg{flex:none;width:clamp(96px,28vw,112px)}.eg p{margin:0}
 .fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff27a;box-shadow:0 0 8px 3px rgba(255,236,110,.6);opacity:var(--flies);animation:float 11s ease-in-out infinite;pointer-events:none}
 @keyframes float{0%,100%{transform:translate(0,0)}33%{transform:translate(14px,-20px)}66%{transform:translate(-12px,-8px)}}
@@ -158,7 +159,8 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .corner .ib{background:none;box-shadow:none;color:light-dark(#3a2412,#f1e4c4);filter:drop-shadow(0 1px 0 light-dark(rgba(255,250,230,.6),rgba(0,0,0,.5)))}
 .corner #sound[aria-pressed=false]{opacity:.5}.corner .ib[aria-pressed=false]{color:light-dark(#3a2412,#f1e4c4)}#quick[aria-pressed=true] path{fill:currentColor}
 .corner .ib svg{width:24px;height:24px}
-@media(max-width:560px){.corner{margin-left:-8px}.corner .ib{min-width:40px;padding:0 8px}} /* lines up with the title, and stays off the sun */
+#toDay{opacity:var(--crescent)}#toNight{opacity:calc(1 - var(--crescent))} /* a sun to click at night, a moon by day */
+@media(max-width:560px){.corner{margin-left:-8px}.corner .ib{min-width:40px;padding:0 8px}.corner:has(#chatBtn:not([hidden])){margin-left:-5px}.corner:has(#chatBtn:not([hidden])) .ib{min-width:0;width:32px;padding:0}} /* lines up with the title, and stays off the sun */
 /* shown instead of the game anywhere but its own address */
 .away{position:relative;z-index:2;text-align:center;padding:0 20px}.away h2{font:400 32px/1.15 Macondo,Georgia,serif;margin:0 0 16px;color:#f6ecd2}.away a{display:inline-flex;text-decoration:none}.away p{color:#f1e8cf;margin:18px 0 0}
 .bar{justify-content:center;text-align:center;gap:6px}
@@ -297,7 +299,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @keyframes rfade{0%,100%{opacity:0}15%,80%{opacity:1}}
 @media(max-width:560px) and (max-height:730px){ /* a phone with its browser bars showing */
  .scene{height:clamp(116px,calc(var(--vh)*100 - 390px),200px)}main{margin-top:-58px;padding-bottom:8px}
- .top{flex-wrap:nowrap;align-items:center;padding:6px 10px 0 14px;gap:4px}h1{font-size:clamp(20px,6.8vw,27px);white-space:nowrap}.top:has(#chatBtn:not([hidden])) h1{font-size:clamp(17px,5.7vw,27px)}.corner{margin-left:0}.corner .ib{min-width:0;width:clamp(36px,10.6vw,44px);padding:0}
+ .top{flex-wrap:nowrap;align-items:center;padding:6px 10px 0 14px;gap:4px}h1{font-size:clamp(19px,6.2vw,27px);white-space:nowrap}.top:has(#chatBtn:not([hidden])) h1{font-size:clamp(16px,5.2vw,27px)}.corner,.corner:has(#chatBtn:not([hidden])){margin-left:0}.corner .ib{min-width:0;width:clamp(34px,9.4vw,44px);padding:0}.corner:has(#chatBtn:not([hidden])) .ib{width:clamp(32px,9vw,44px)}
  .hang{min-height:28px;margin:0}.turnb{font-size:22px}
  .who .av{width:54px}.who.them{margin-bottom:2px}.who.you{padding-top:2px}
  .board{padding-top:24px;padding-bottom:24px}.bar{margin-top:2px;gap:2px}.msg{min-height:1.35em;line-height:1.35;font-size:16px}
@@ -366,6 +368,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <button class="ib" id="chatBtn" type="button" aria-label="Chat" title="Chat" aria-expanded="false" aria-controls="chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5.2 0 9 3 9 7s-3.8 7-9 7c-1 0-2-.1-2.900-.4L4.500 20l1-3.900C3.900 14.800 3 13 3 11c0-4 3.800-7 9-7z"/></svg></button>
   <button class="ib" id="quick" type="button" aria-pressed="false" aria-label="Fast moves" title="Fast moves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5v11l8.5-5.5zM12.5 6.5v11l8.5-5.5z"/></svg></button>
   <button class="ib" id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="mute" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
+  <button class="ib" id="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="toNight" d="M20 14.2A8.5 8.5 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2z"/><path id="toDay" d="M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9zM12 2v1.5M12 20.5V22M2 12h1.5M20.5 12H22M4.9 4.9l1.1 1.1M18 18l1.1 1.1M4.9 19.1L6 18M18 6l1.1-1.1"/></svg></button>
   <button class="ib" id="howBtn" type="button" aria-label="How to play" title="How to play" aria-expanded="false" aria-controls="howPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
  </div>
  <div class="pop" id="howPop" hidden>
@@ -374,8 +377,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <p>Get more pebbles into your store than the other player.</p>
   <svg class="demo" viewBox="0 0 321 136" role="img" aria-label="The bottom row is your pits and the store on the right is yours. Four pebbles leave one of your pits and drop into your next two pits, your store, and the first pit of the other row"><rect x="1" y="1" width="319" height="112" rx="38" fill="#b07c46"/><g fill="#472a13"><rect x="15" y="29" width="32" height="56" rx="16"/><rect x="274" y="29" width="32" height="56" rx="16"/><circle cx="73" cy="40" r="13.5"/><circle cx="108" cy="40" r="13.5"/><circle cx="143" cy="40" r="13.5"/><circle cx="178" cy="40" r="13.5"/><circle cx="213" cy="40" r="13.5"/><circle cx="248" cy="40" r="13.5"/><circle cx="73" cy="74" r="13.5"/><circle cx="108" cy="74" r="13.5"/><circle cx="143" cy="74" r="13.5"/><circle cx="178" cy="74" r="13.5"/><circle cx="213" cy="74" r="13.5"/><circle cx="248" cy="74" r="13.5"/></g><circle cx="178" cy="74" r="13.5" fill="none" stroke="#ffe9bd" stroke-width="2"/><ellipse cx="173" cy="70" rx="6" ry="5.3" fill="#a5565b" opacity="0.38"/><ellipse cx="184" cy="70" rx="6" ry="5.3" fill="#c69a58" opacity="0.38"/><ellipse cx="173" cy="79" rx="6" ry="5.3" fill="#7c9462" opacity="0.38"/><ellipse cx="184" cy="79" rx="6" ry="5.3" fill="#6d7ea0" opacity="0.38"/><ellipse cx="213" cy="74" rx="6" ry="5.3" fill="#a5565b"/><ellipse cx="248" cy="74" rx="6" ry="5.3" fill="#c69a58"/><ellipse cx="290" cy="57" rx="6" ry="5.3" fill="#7c9462"/><ellipse cx="248" cy="40" rx="6" ry="5.3" fill="#6d7ea0"/><g fill="none" stroke="#fff3d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M181 92q15 13 29 2m-7-1 7 1-1 7"/><path d="M217 92q15 13 28 2m-7-1 7 1-1 7"/><path d="M253 92q21 12 34-1m-7 0 7 0 0 7"/><path d="M286 23q-17-13-33-1m7 1-7-1 1-7"/></g><g class="lab" fill="currentColor" text-anchor="middle"><text x="108" y="130">your pits</text><text x="288" y="130">your store</text></g></svg>
   <p id="howSide" hidden></p>
-  <p>On your turn, pick one of your pits. Its pebbles drop one at a time into the next pits, and into your store as they pass it.</p>
+  <h3>Your turn</h3>
+  <p>Pick one of your pits. Its pebbles drop one at a time into the next pits, and into your store as they pass it.</p>
   <p>If your last pebble lands in your store, you go again.</p>
+  <h3>The end</h3>
   <p>When all the pits on one side are empty, the game ends. The other player keeps what’s left on their side.</p>
   <h3>Capture</h3>
   <div class="eg"><svg viewBox="0 0 112 84" aria-hidden="true"><rect x="1" y="1" width="110" height="82" rx="16" fill="#b07c46"/><g fill="#472a13"><circle cx="21" cy="24" r="13.5"/><circle cx="56" cy="24" r="13.5"/><circle cx="91" cy="24" r="13.5"/><circle cx="21" cy="56" r="13.5"/><circle cx="56" cy="56" r="13.5"/><circle cx="91" cy="56" r="13.5"/></g><circle cx="56" cy="24" r="13.5" fill="none" stroke="#ffe9bd" stroke-width="2"/><circle cx="56" cy="56" r="13.5" fill="none" stroke="#ffe9bd" stroke-width="2"/><ellipse cx="51" cy="20" rx="6" ry="5.3" fill="#c69a58"/><ellipse cx="61" cy="21" rx="6" ry="5.3" fill="#6d7ea0"/><ellipse cx="56" cy="29" rx="6" ry="5.3" fill="#86739a"/><ellipse cx="56" cy="56" rx="6" ry="5.3" fill="#a5565b"/><g fill="none" stroke="#fff3d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 74q15 9 29 0m-7 0 7 0-1 6"/></g></svg><p>If your last pebble lands in an empty pit on your side, you win it and all the pebbles across from it.</p></div>
@@ -644,7 +649,7 @@ const opening=()=>{if(!S.over&&S.turn!==mine()&&(S.g.opp==='friend'||onl()&&O.se
 /* ---------- state ---------- */
 let S=null,busy=false,gid=0;
 const O={R:null,code:'',creator:false,seat:null,names:{},crit:{},g:null,ready:false,joining:false,nk:'',alt:null,log:[],out:[],got:[],un:false,met:false,heard:false,pal:null,back:false,rq:null,no:'',shown:''};
-const prefs=store('prefs')||{};
+const prefs=store('prefs')||{};if(prefs.theme!=='light'&&prefs.theme!=='dark')delete prefs.theme;
 for(const k of['nick','nick2'])$('#'+k).value=typeof prefs[k]==='string'?prefs[k].slice(0,24):'';
 function fresh(){return{sel:{mode:prefs.mode==='a'?'a':'c',opp:CH.some(c=>c.id===prefs.opp)?prefs.opp:'pip',first:prefs.first===1?1:0,seeds:prefs.seeds==='random'?'random':'classic',me:CRIT.includes(prefs.me)?prefs.me:'rabbit',me2:CRIT.includes(prefs.me2)&&prefs.me2!==prefs.me?prefs.me2:'acorn'},quick:!!prefs.quick,sound:prefs.sound!==false,g:null,pits:null,turn:0,hist:[],over:false}}
 const onl=()=>S.g.opp==='online';
@@ -658,7 +663,7 @@ const myName=()=>$('#nick').value.trim().slice(0,24)||'You';
 const alone=()=>O.seat==null&&!O.ready; /* online, but not seated yet: show yourself on your own side */
 const nm=p=>onl()?(p===O.seat||alone()&&p===0?myName():O.names[p]||(O.seat==null&&O.ready?'Player '+(p+1):O.pal?.name||'Friend')):vsBot()?(p?ch(S.g.opp).name:'You'):$(p?'#nick2':'#nick').value.trim().slice(0,24)||'Player '+(p+1);
 const av=p=>onl()?(p===O.seat||alone()&&p===0?O.alt||S.g.me:CRIT.includes(O.crit[p])?O.crit[p]:!(O.seat==null&&O.ready)&&O.pal?.crit||'robin'):vsBot()?(p?ch(S.g.opp).art:S.g.me):(p?S.g.me2||'acorn':S.g.me);
-const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,bot:prefs.bot,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24),nick2:$('#nick2').value.trim().slice(0,24)});
+const savePrefs=()=>store('prefs',{...S.sel,last:prefs.last,bot:prefs.bot,theme:prefs.theme,quick:S.quick,sound:S.sound,nick:$('#nick').value.trim().slice(0,24),nick2:$('#nick2').value.trim().slice(0,24)});
 
 /* board */
 let kb=false,kbAt=0; /* playing by keyboard, and the pit it was last on */
@@ -1031,6 +1036,12 @@ $('#again').onclick=()=>{S.sel.opp=S.g.opp;newGame();if(!$('#setup').hidden)show
 $('#undo').onclick=undo;
 const speedUI=()=>{const b=$('#quick'),t=S.quick?'Fast moves: on':'Fast moves: off';b.setAttribute('aria-pressed',S.quick);b.title=t};
 $('#quick').onclick=()=>{S.quick=!S.quick;speedUI();savePrefs();const t=S.quick?'Fast moves on':'Fast moves off';msg(t);setTimeout(()=>{if($('#msg').textContent===t)msg('')},1600)};
+/* day or night: follows the device until someone picks the other one, which is remembered */
+const devDark=matchMedia('(prefers-color-scheme:dark)'),isDark=()=>prefs.theme?prefs.theme==='dark':devDark.matches;
+const themeUI=()=>{const r=document.documentElement,d=isDark(),t=d?'Switch to day':'Switch to night';if(prefs.theme)r.dataset.theme=prefs.theme;else delete r.dataset.theme;
+ $('#theme').title=t;$('#theme').setAttribute('aria-label',t)};
+$('#theme').onclick=()=>{const t=isDark()?'light':'dark';prefs.theme=t===(devDark.matches?'dark':'light')?undefined:t;themeUI();savePrefs()};
+devDark.addEventListener('change',()=>themeUI());document.addEventListener('visibilitychange',()=>themeUI());
 const soundUI=()=>{$('#sound').setAttribute('aria-pressed',S.sound);$('#wave').style.display=S.sound?'':'none';$('#mute').style.display=S.sound?'none':''};
 $('#sound').onclick=()=>{S.sound=!S.sound;soundUI();savePrefs();if(S.sound)SFX.extra()};
 const howBtn=$('#howBtn'),howPop=$('#howPop');
@@ -1081,7 +1092,7 @@ function start(d){
  if(S.sel.opp==='online'&&!inv){const o=store('online');if(o?.code){O.back=true;O.pal=chatFrom(o).pal;O.seat=o.seat===0||o.seat===1?o.seat:null}}
  if(d&&d.pits&&d.g&&d.sel&&d.g.opp!=='online'){S={...S,...d};render();if(S.over)end();else{turnMsg();if(vsBot()&&S.turn===1)bot()}}
  else newGame();
- speedUI();soundUI();
+ speedUI();soundUI();themeUI();
  if(vsBot()&&!d?.pits)say(pick(ch(S.g.opp).L.hi));
  if(onl())roomP.then(a=>{if(!onl())return;const s=store('online');if(a&&s&&s.code)joinRoom(s.code,!!s.creator);else{O.back=false;if(inv){$('#code').value=inv;O.inv=true}showSetup(true);if(inv)$($('#nick').value?'#o-join':'#nick').focus()}})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
