@@ -134,7 +134,7 @@ background:radial-gradient(ellipse at 36% 30%,rgba(255,255,255,.32),rgba(255,255
 .pic i{font-size:15px;line-height:1.25;opacity:.93}.pic small{font-size:13px;line-height:1.25;opacity:.8}
 .pic[aria-pressed=false]{opacity:.74}.pic[aria-pressed=false]:hover{opacity:.9}
 .pic[aria-pressed=true] b::before,.pic.sm[aria-pressed=true]::after,.setup .seg button[aria-pressed=true]::before,.plank .seg button[aria-pressed=true]::before{content:"";width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#c3d6a4,#6f8e50 70%);box-shadow:0 1px 0 rgba(60,25,5,.4)}
-#kinds{padding:4px 0 8px}#kinds .pic svg{max-width:104px}#kinds .pic b{font-size:21px}
+#kinds{padding:4px 0 8px}#kinds .pic svg{max-width:146px;margin-bottom:4px}#kinds .pic b{font-size:21px}
 .pic.sm{flex:none;width:50px;min-height:62px;padding:2px 0}.pic.sm svg{width:48px}
 .pl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;margin-top:12px}
 .pl label,.fm>span{font:italic 500 16px/1.2 'Alegreya Sans',sans-serif;opacity:.78}
@@ -273,7 +273,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .plank .seg button,.plank .acts .btn{min-height:40px;font-size:17px;padding:0 6px}.plank .seg,.plank .acts{padding:0 5px}
  .orb{transform:translateX(-127px)}.who.them{align-self:center;padding-top:0;--w:min(100cqw,78px)}
  .q{margin-bottom:3px}.who .av{max-width:78px}.nm b{font-size:18px}.setup{padding-top:4px;padding-bottom:12px;max-height:calc(100dvh - 8px)}
- .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:84px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
+ .suh{margin-bottom:0}.pic svg{max-width:52px}#kinds .pic svg{max-width:120px}.pl,.fm{margin-top:4px}.go,#onlineRow{margin-top:8px}.go .btn{min-height:44px}}
 /* online chat: the speech bubble at the top opens and closes it */
 #chatBtn{position:relative}
 #chatBtn::after{content:"";position:absolute;top:9px;right:8px;width:9px;height:8px;border-radius:52% 48% 46% 54%/56% 50% 50% 44%;background:radial-gradient(circle at 35% 30%,#f2b8be,#c4515f 70%);opacity:0;transition:opacity .6s}#chatBtn.new::after{opacity:1}
@@ -985,7 +985,14 @@ function showChat(on){$('#chat').hidden=!on;$('#chatBtn').setAttribute('aria-exp
 const shutChat=()=>{showChat(false);$('#chatBtn').focus({preventScroll:true})};
 
 /* ---------- setup panel ---------- */
-const KIND=[['cpu','pip','Computer','Play the computer'],['online','robin','Online','Play online'],['friend','acorn','Pass & Play','Pass & Play']];
+const KIND=[['cpu','Computer','Play the computer','On your own'],['online','Online','Play online','Friend far away'],['friend','Pass & Play','Pass & Play','Friend nearby']];
+/* New game pictures: each shows who is playing and on how many screens */
+const kindPic=v=>{const at=(id,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${(ART[id]||'').replace(SH,'')}</g>`,me=S.g.me,W='#9a6537',G='#d3e2b6',sh=(x,rx)=>`<ellipse cx="${x}" cy="109" rx="${rx}" ry="4" fill="#13240c" opacity=".25"/>`;
+ const phone=(x,r,id)=>`<g transform="rotate(${r} ${x+29} 60)"><rect x="${x}" y="13" width="58" height="92" rx="11" fill="${W}"/><rect x="${x+6}" y="20" width="46" height="73" rx="5" fill="${G}"/><circle cx="${x+29}" cy="99" r="2.6" fill="#5b3617"/>${at(id,x-1,28,.5)}</g>`;
+ const [sha,art]=v==='cpu'?[sh(36,26)+sh(114,50),`<rect x="66" y="14" width="96" height="76" rx="9" fill="${W}"/><rect x="73" y="21" width="82" height="61" rx="4" fill="${G}"/><path d="M62 90H166L170 104Q170 107 166 107H62Q58 107 58 104Z" fill="#7d4f28"/>${at('pip',83,20,.52)}${at(me,0,38,.6)}`]
+ :v==='online'?[sh(35,26)+sh(137,26),phone(6,-5,me)+phone(108,5,'robin')]
+ :[sh(86,78),`${at(me,-3,36,.61)}${at('acorn',101,36,.61)}<rect x="53" y="70" width="66" height="38" rx="9" fill="${W}"/><rect x="60" y="76" width="52" height="26" rx="4" fill="${G}"/>`+[70,81,92,103].map(x=>`<circle cx="${x-.5}" cy="84" r="3.6" fill="#5b3617"/><circle cx="${x-.5}" cy="94" r="3.6" fill="#5b3617"/>`).join('')];
+ return`<svg viewBox="0 0 172 116" aria-hidden="true">${sha}<g filter="url(#fink)">${art}</g>${v==='friend'?'<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M66 28Q86 12 106 27M106 17V28H95"/><path d="M106 43Q86 58 66 44M66 54V43H77"/></g>':v==='online'?[['#c4666b',73,42],['#d6a75f',86,33],['#7d92b8',99,42]].map(([c,x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="4.5" fill="${c}" stroke="#33210f" stroke-width="1.8"/>`).join(''):''}</svg>`};
 let kind=null; /* what was picked in the open window; null shows just the three choices */
 const bot1=()=>ch(S.g.opp).lv?S.g.opp:CH.some(c=>c.lv&&c.id===prefs.bot)?prefs.bot:'pip';
 const pic=(v,art,name,on,sub='',rec='')=>`<button class="pic" type="button" data-v="${v}"${on==null?'':` aria-pressed="${on}"`}>${svg(art)}<b>${name}</b>${sub?`<i>${sub}</i>`:''}${rec?`<small>${rec}</small>`:''}</button>`;
@@ -993,9 +1000,9 @@ const mini=(id,on)=>`<button class="pic sm" type="button" data-v="${id}" aria-pr
 const canShare=!!navigator.share&&matchMedia('(pointer:coarse)').matches;
 function sui(){if(!S)return;const s=S.sel,c=kind==='cpu',f=kind==='friend',o=kind==='online',here=!!O.R&&O.seat!=null&&O.names[1-O.seat]!=null;
  $('#setup').classList.toggle('inv',!!O.inv);
- $('#suT').textContent=O.inv?'Your friend invited you!':kind?KIND.find(k=>k[0]===kind)[3]:'New game';
+ $('#suT').textContent=O.inv?'Your friend invited you!':kind?KIND.find(k=>k[0]===kind)[2]:'New game';
  $('#suBack').hidden=!kind||!!O.inv;
- $('#kinds').hidden=!!kind;$('#kinds').innerHTML=KIND.map(([v,a,n])=>pic(v,a,n)).join('');
+ $('#kinds').hidden=!!kind;$('#kinds').innerHTML=KIND.map(([v,n,,sub])=>`<button class="pic" type="button" data-v="${v}">${kindPic(v)}<b>${n}</b><i>${sub}</i></button>`).join('');
  $('#oppChips').hidden=!c;$('#oppChips').innerHTML=CH.filter(x=>x.lv).map(x=>pic(x.id,x.art,x.name,s.opp===x.id,x.level,recOf(x.id)?recTxt(recOf(x.id)):'')).join('');
  $('#p1').hidden=!kind;$('#p1').classList.toggle('solo',c);$('#nick').hidden=c; /* no name needed against the computer */
  $('#p1L').textContent=f?'Player 1':'You';$('#nick').placeholder=f?'Name':'Your name';
